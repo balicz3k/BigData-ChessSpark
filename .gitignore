@@ -1,0 +1,41 @@
+# sekrety
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dane: PGN, Parquet i wszystko w data/ (fixtury testowe są wyjątkiem)
+data/*
+!data/.gitkeep
+*.pgn
+!tests/fixtures/*.pgn
+*.zst
+*.parquet
+
+# wytrenowane modele (małe, potrzebne do evaluate_saved.py, można dodać ręcznie: git add -f)
+modele/
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoint/
+
+# pythonowe śmieci
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# pliki pomocnicze LaTeX-a
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb

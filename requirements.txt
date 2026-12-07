@@ -1,0 +1,11 @@
+# Wersje sprawdzone na PC (Kubuntu): Python 3.12, Java 11 (OpenJDK), Spark w trybie local[*].
+# PySpark 3.5 nie deklaruje wsparcia dla Pythona 3.14, dlatego .venv jest na Pythonie 3.12.
+pyspark==3.5.10
+setuptools==84.2.1   # pyspark.ml 3.5 importuje distutils, którego Python 3.12 już nie ma
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+matplotlib==3.11.2
+PyYAML==6.0.4
+pymongo==4.20.2
+pytest==9.2.0

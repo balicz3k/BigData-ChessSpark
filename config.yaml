@@ -1,0 +1,26 @@
+# Konfiguracja całego projektu. Ścieżki względne liczone są od katalogu repozytorium.
+# {tryb} zamienia się na "full" (pełne 5,5 GB) albo "probka" (50 MB).
+
+seed: 42                       # jedno ziarno dla wszystkich losowań
+
+project1_dir: ../ChessAnalyzer # projekt 1: surowe dane PGN
+
+spark:
+  master: local[*]             # Spark lokalnie, wszystkie rdzenie CPU
+  driver_memory: 12g           # w trybie lokalnym sterownik jest też wykonawcą
+  shuffle_partitions: 32
+  java_home: /usr/lib/jvm/java-11-openjdk-amd64
+  log_level: WARN
+
+input:
+  source: hdfs                 # hdfs albo local (te same pliki z dysku)
+  hdfs_container: partie-hadoop
+  hdfs_port: 9000              # NameNode RPC; adres IP kontenera ustalany przy starcie
+  hdfs_full: /user/chess/raw/lichess_2026-09
+  hdfs_probka: /user/chess/raw/lichess_2026-09.sample.pgn
+  local_full: ../ChessAnalyzer/data/parts
+  local_probka: ../ChessAnalyzer/data/lichess_2026-09.sample.pgn
+
+storage:
+  results: wyniki/{tryb}       # małe wyniki: JSON i CSV (w gicie)
+  plots: plots/{tryb}          # wykresy PNG (w gicie)
