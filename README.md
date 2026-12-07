@@ -39,6 +39,8 @@ Konfiguracja całego przebiegu (ścieżki, ziarno, frakcje, parametry) jest w `c
 .venv/bin/python -m pytest -q              # testy (parser, czyszczenie, odczyt w Sparku)
 .venv/bin/python -m src.prepare            # PGN -> czyszczenie -> Parquet (lokalnie + kopia w HDFS)
 .venv/bin/python -m src.describe           # statystyki opisowe i rozkłady -> wyniki/full/eda/
+.venv/bin/python -m src.dependencies       # korelacje, chi-kwadrat, wynik vs różnica Elo -> wyniki/full/eda/
+.venv/bin/python -m src.eda_plots          # wykresy z plików CSV -> plots/full/
 ```
 
 Każdy skrypt przyjmuje `--probka` (50 MB zamiast 5,5 GB, wyniki w `wyniki/probka/`).

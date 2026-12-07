@@ -1,0 +1,5 @@
+Wyniki w /home/balicz3k/Documents/master-studies/BigData/ChessSpark/wyniki/full/eda
+
+real	0m37,550s
+user	0m1,416s
+sys	0m0,068s

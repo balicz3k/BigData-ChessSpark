@@ -38,3 +38,5 @@ eda:
   elo_bin: 100                 # szerokość przedziału histogramu Elo
   elo_diff_bin: 50             # szerokość przedziału różnicy Elo
   elo_diff_clip: 800           # różnice powyżej ±800 trafiają do skrajnych przedziałów
+  chi2_elo_diff_bin: 100       # przedziały różnicy Elo jako kategoria w teście chi-kwadrat
+  draw_elo_bin: 200            # przedziały średniego Elo do odsetka remisów

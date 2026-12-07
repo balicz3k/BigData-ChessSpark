@@ -1,0 +1,5 @@
+cecha,poziomy,chi2,stopnie_swobody,p_value,v_cramera
+tempo,5,4175.02,8,0.0,0.0299
+eco_group,5,940.27,8,0.0,0.0142
+event_kind,3,77.91,4,4.440892098500626e-16,0.0041
+elo_diff_bin,17,61095.9,32,0.0,0.1142
