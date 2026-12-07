@@ -1,0 +1,13 @@
+powod,opis,liczba,procent
+wszystkie,partie odczytane z PGN,21248,100.0
+brak_id,brak ID partii w nagłówku Site,0,0.0
+duplikat,powtórzone ID partii (zostaje jedno wystąpienie),0,0.0
+wynik,"Result inny niż 1-0, 0-1, 1/2-1/2 (np. *)",2,0.009
+elo_brak,brak WhiteElo/BlackElo albo wartość nie jest liczbą,0,0.0
+elo_zakres,Elo poza zakresem z config.yaml,0,0.0
+tempo_brak,brak TimeControl albo '-' (partie korespondencyjne),13,0.061
+tempo_zerowe,czas bazowy + inkrement równe 0 albo ujemne,0,0.0
+bot,co najmniej jeden gracz z tytułem BOT,128,0.602
+za_malo_ruchow,mniej półruchów niż próg z config.yaml (partia nie została rozegrana),86,0.405
+eco_brak,brak kodu ECO albo '?',0,0.0
+czyste,partie po czyszczeniu,21019,98.922

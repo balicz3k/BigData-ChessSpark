@@ -22,6 +22,12 @@ input:
   local_probka: ../ChessAnalyzer/data/lichess_2026-09.sample.pgn
   max_plies: 16                # ile pierwszych półruchów zapisujemy (problem B bierze 6–8)
 
+cleaning:
+  elo_min: 400                 # najniższy możliwy ranking na Lichess
+  elo_max: 3500                # wyżej nie ma nikogo; wartość spoza zakresu = błąd danych
+  exclude_bots: true           # partie z kontem BOT (tytuł w nagłówku) odrzucamy
+  min_plies: 2                 # partia bez ruchu obu stron nie została rozegrana
+
 storage:
   results: wyniki/{tryb}       # małe wyniki: JSON i CSV (w gicie)
   plots: plots/{tryb}          # wykresy PNG (w gicie)

@@ -1,0 +1,24 @@
+{
+  "zrodlo": "hdfs: /user/chess/raw/lichess_2026-09.sample.pgn",
+  "reguly": {
+    "elo_min": 400,
+    "elo_max": 3500,
+    "exclude_bots": true,
+    "min_plies": 2
+  },
+  "liczniki": {
+    "wszystkie": 21248,
+    "brak_id": 0,
+    "duplikat": 0,
+    "wynik": 2,
+    "elo_brak": 0,
+    "elo_zakres": 0,
+    "tempo_brak": 13,
+    "tempo_zerowe": 0,
+    "bot": 128,
+    "za_malo_ruchow": 86,
+    "eco_brak": 0,
+    "czyste": 21019
+  },
+  "czas_s": 8.7
+}
