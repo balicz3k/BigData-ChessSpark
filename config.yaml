@@ -20,6 +20,7 @@ input:
   hdfs_probka: /user/chess/raw/lichess_2026-09.sample.pgn
   local_full: ../ChessAnalyzer/data/parts
   local_probka: ../ChessAnalyzer/data/lichess_2026-09.sample.pgn
+  max_plies: 16                # ile pierwszych półruchów zapisujemy (problem B bierze 6–8)
 
 storage:
   results: wyniki/{tryb}       # małe wyniki: JSON i CSV (w gicie)
