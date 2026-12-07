@@ -33,6 +33,24 @@ PGN w HDFS (projekt 1) ─► Spark: rekord = cała partia ─► parser PGN ─
 
 Konfiguracja całego przebiegu (ścieżki, ziarno, frakcje, parametry) jest w `config.yaml`.
 
+## Uruchomienie (etap 1: dane i analiza statystyczna)
+
+```bash
+.venv/bin/python -m pytest -q              # testy (parser, czyszczenie, odczyt w Sparku)
+.venv/bin/python -m src.prepare            # PGN -> czyszczenie -> Parquet (lokalnie + kopia w HDFS)
+.venv/bin/python -m src.describe           # statystyki opisowe i rozkłady -> wyniki/full/eda/
+```
+
+Każdy skrypt przyjmuje `--probka` (50 MB zamiast 5,5 GB, wyniki w `wyniki/probka/`).
+Reguły czyszczenia i kolumny pochodne: `docs/DANE.md`. Liczniki odrzuceń: `wyniki/full/czyszczenie.csv`.
+
+| Lokalizacja | Format | Zawartość |
+|---|---|---|
+| HDFS `/user/chess/raw/lichess_2026-09/` | PGN | surowe dane (z projektu 1) |
+| `data/parquet/full/games/tempo=…/` | Parquet | czyste partie, partycje po tempie (poza gitem) |
+| HDFS `/user/chess/spark/full/games/` | Parquet | kopia tego samego zbioru |
+| `wyniki/full/` | JSON, CSV | liczniki, statystyki, metryki (w gicie) |
+
 ## Środowisko
 
 Spark działa lokalnie (`local[*]`, 16 rdzeni CPU) z pakietu `pyspark` w `.venv`, bez osobnego kontenera.

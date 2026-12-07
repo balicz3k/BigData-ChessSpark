@@ -1,0 +1,31 @@
+{
+  "zrodlo": "hdfs: /user/chess/raw/lichess_2026-09",
+  "reguly": {
+    "elo_min": 400,
+    "elo_max": 3500,
+    "exclude_bots": true,
+    "min_plies": 2
+  },
+  "liczniki": {
+    "wszystkie": 2362417,
+    "brak_id": 0,
+    "duplikat": 0,
+    "wynik": 220,
+    "elo_brak": 0,
+    "elo_zakres": 0,
+    "tempo_brak": 2260,
+    "tempo_zerowe": 0,
+    "bot": 11369,
+    "za_malo_ruchow": 7115,
+    "eco_brak": 0,
+    "czyste": 2341453
+  },
+  "parquet_lokalnie": "data/parquet/full/games",
+  "parquet_hdfs": "/user/chess/spark/full/games",
+  "czasy": {
+    "parsowanie_i_czyszczenie_s": 83.5,
+    "zapis_parquet_lokalnie_s": 7.7,
+    "zapis_parquet_hdfs_s": 4.2,
+    "razem_s": 95.4
+  }
+}

@@ -20,5 +20,12 @@
     "eco_brak": 0,
     "czyste": 21019
   },
-  "czas_s": 8.7
+  "parquet_lokalnie": "data/parquet/probka/games",
+  "parquet_hdfs": "/user/chess/spark/probka/games",
+  "czasy": {
+    "parsowanie_i_czyszczenie_s": 8.8,
+    "zapis_parquet_lokalnie_s": 1.5,
+    "zapis_parquet_hdfs_s": 1.1,
+    "razem_s": 11.5
+  }
 }

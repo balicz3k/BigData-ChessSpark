@@ -1,0 +1,24 @@
+{
+  "partie": 2341453,
+  "gracze_rozni": 589960,
+  "daty_utc": [
+    "2026.09.01",
+    "2026.09.01"
+  ],
+  "wyniki_proc": {
+    "biale": 49.813,
+    "remis": 3.708,
+    "czarne": 46.478
+  },
+  "z_ocena_eval_proc": 10.304,
+  "z_tytulowanym_graczem_proc": 0.82,
+  "kody_eco_rozne": 495,
+  "rodziny_debiutow_rozne": 145,
+  "partycje_parquet_tempo": [
+    "ultrabullet",
+    "bullet",
+    "blitz",
+    "rapid",
+    "classical"
+  ]
+}

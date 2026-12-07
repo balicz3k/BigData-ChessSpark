@@ -29,5 +29,12 @@ cleaning:
   min_plies: 2                 # partia bez ruchu obu stron nie została rozegrana
 
 storage:
+  parquet: data/parquet/{tryb}/games              # czyste partie, partycje po tempie (lokalnie)
+  parquet_hdfs: /user/chess/spark/{tryb}/games    # kopia w HDFS kontenera; puste = bez kopii
   results: wyniki/{tryb}       # małe wyniki: JSON i CSV (w gicie)
   plots: plots/{tryb}          # wykresy PNG (w gicie)
+
+eda:
+  elo_bin: 100                 # szerokość przedziału histogramu Elo
+  elo_diff_bin: 50             # szerokość przedziału różnicy Elo
+  elo_diff_clip: 800           # różnice powyżej ±800 trafiają do skrajnych przedziałów

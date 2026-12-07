@@ -59,6 +59,9 @@ def get_spark(cfg: dict, app_name: str, master: str | None = None):
         .config("spark.driver.memory", cfg["spark"]["driver_memory"])
         .config("spark.sql.shuffle.partitions", cfg["spark"]["shuffle_partitions"])
         .config("spark.sql.session.timeZone", "UTC")
+        # HDFS w kontenerze ma jeden DataNode; domyślna replikacja klienta (3) dawałaby
+        # bloki z brakującymi replikami.
+        .config("spark.hadoop.dfs.replication", "1")
         .config("spark.ui.showConsoleProgress", "false")
         .getOrCreate()
     )

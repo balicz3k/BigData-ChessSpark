@@ -1,0 +1,13 @@
+       wszystkie:    2362417  (100.0%)
+         brak_id:          0  (0.0%)
+        duplikat:          0  (0.0%)
+           wynik:        220  (0.009%)
+        elo_brak:          0  (0.0%)
+      elo_zakres:          0  (0.0%)
+      tempo_brak:       2260  (0.096%)
+    tempo_zerowe:          0  (0.0%)
+             bot:      11369  (0.481%)
+  za_malo_ruchow:       7115  (0.301%)
+        eco_brak:          0  (0.0%)
+          czyste:    2341453  (99.113%)
+Czasy: {'parsowanie_i_czyszczenie_s': 83.5, 'zapis_parquet_lokalnie_s': 7.7, 'zapis_parquet_hdfs_s': 4.2, 'razem_s': 95.4}. Wyniki: /home/balicz3k/Documents/master-studies/BigData/ChessSpark/wyniki/full
