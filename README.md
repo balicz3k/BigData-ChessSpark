@@ -59,4 +59,4 @@ czytać te same części z dysku: `input.source: local` w `config.yaml`.
 
 **Rekord = cała partia.** Separator rekordów Hadoopa (`textinputformat.record.delimiter`) to pusta linia
 przed nagłówkiem `[Event "`, więc `sc.newAPIHadoopFile` zwraca od razu całe partie, a nie linie.
-Liczba partycji wejścia (po jednej na blok HDFS 128 MB) jest w `wyniki/logi/hello_spark_full.log`.
+Liczba partycji wejścia (po jednej na blok HDFS 128 MB) jest w `wyniki/logi/hello_spark_full.txt`.

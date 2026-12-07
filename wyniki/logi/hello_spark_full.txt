@@ -1,0 +1,6 @@
+Spark 3.5.10, master local[*], rdzenie: 16
+Wejście: hdfs://172.18.0.3:9000/user/chess/raw/lichess_2026-09
+Partycje (splity wejścia): 48
+rekord 0: 19 linii, pierwsza: '[Event "Rated Bullet game"]', [Site "https://lichess.org/bcRJNu4b"]
+rekord 1: 19 linii, pierwsza: 'Rated Bullet game"]', [Site "https://lichess.org/vca9O6Eb"]
+rekord 2: 19 linii, pierwsza: 'Rated Bullet game"]', [Site "https://lichess.org/GuMnThlQ"]
