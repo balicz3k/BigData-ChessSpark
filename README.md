@@ -33,4 +33,30 @@ PGN w HDFS (projekt 1) ─► Spark: rekord = cała partia ─► parser PGN ─
 
 Konfiguracja całego przebiegu (ścieżki, ziarno, frakcje, parametry) jest w `config.yaml`.
 
-Stan prac i polecenia uruchomienia są opisane niżej, w miarę dodawania kolejnych etapów.
+## Środowisko
+
+Spark działa lokalnie (`local[*]`, 16 rdzeni CPU) z pakietu `pyspark` w `.venv`, bez osobnego kontenera.
+To prostsze niż kontener Spark: jeden proces, który czyta HDFS z kontenera projektu 1.
+
+| Składnik | Wersja | Uwagi |
+|---|---|---|
+| PySpark | 3.5.10 | `spark.driver.memory = 12g` (`config.yaml`) |
+| Java | OpenJDK 11 | już zainstalowana na PC, wspierana przez Spark 3.5 (Java 17 wymagałaby `sudo apt`) |
+| Python | 3.12 | PySpark 3.5 nie deklaruje wsparcia dla 3.14, więc `.venv` powstaje z `python3.12` |
+| HDFS | kontener `partie-hadoop` z projektu 1 | bez zmian w jego konfiguracji, patrz niżej |
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m src.hello_spark --probka   # Spark + HDFS + odczyt trzech całych partii
+```
+
+**Dostęp do HDFS.** Kontener `partie-hadoop` nie wystawia portu NameNode (9000) na hosta, a jego
+konfiguracji nie zmieniamy. NameNode słucha jednak na wszystkich interfejsach w sieci Dockera, a DataNode
+zgłasza się pod adresem IP kontenera. Spark łączy się więc z `hdfs://<IP kontenera>:9000`, a adres IP
+odczytuje przy starcie z `docker inspect` (`src/spark_session.py`). Bez działającego kontenera można
+czytać te same części z dysku: `input.source: local` w `config.yaml`.
+
+**Rekord = cała partia.** Separator rekordów Hadoopa (`textinputformat.record.delimiter`) to pusta linia
+przed nagłówkiem `[Event "`, więc `sc.newAPIHadoopFile` zwraca od razu całe partie, a nie linie.
+Liczba partycji wejścia (po jednej na blok HDFS 128 MB) jest w `wyniki/logi/hello_spark_full.log`.
