@@ -1,0 +1,46 @@
+{
+  "transakcje": 2341453,
+  "polruchy_w_transakcji": 8,
+  "elementy_rozne": 2292,
+  "ustawienie_glowne": {
+    "minSupport": 0.01,
+    "minConfidence": 0.3,
+    "zbiory_czeste": 1176,
+    "reguly": 1860,
+    "najdluzszy_zbior": 6,
+    "czas_s": 41.0
+  },
+  "kategorie_regul": {
+    "odbicie": {
+      "reguly": 60,
+      "srednia_confidence": 0.7317,
+      "srednia_lift": 24.124
+    },
+    "wsteczna": {
+      "reguly": 1588,
+      "srednia_confidence": 0.7641,
+      "srednia_lift": 4.746
+    },
+    "do_przodu": {
+      "reguly": 212,
+      "srednia_confidence": 0.5205,
+      "srednia_lift": 12.019
+    }
+  },
+  "stabilnosc": {
+    "reguly_polowa_1": 1861,
+    "reguly_polowa_2": 1853,
+    "wspolne": 1841,
+    "korelacja_lift": 0.99998,
+    "sr_roznica_confidence": 0.00197,
+    "max_roznica_confidence": 0.01499
+  },
+  "prefixspan": {
+    "fraction": 0.1,
+    "minSupport": 0.02,
+    "maxPatternLength": 6,
+    "sekwencje": 233671,
+    "wzorce": 709,
+    "czas_s": 7.3
+  }
+}
