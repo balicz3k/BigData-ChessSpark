@@ -1,0 +1,534 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+
+\definecolor{navy}{RGB}{20,40,120}
+\definecolor{codebg}{RGB}{248,248,246}
+\definecolor{codekw}{RGB}{40,70,140}
+\definecolor{codecom}{RGB}{110,120,110}
+\definecolor{codestr}{RGB}{140,80,40}
+\definecolor{codenum}{RGB}{140,140,140}
+
+\lstdefinestyle{proj}{
+  basicstyle=\ttfamily\scriptsize,
+  numbers=left, numberstyle=\tiny\color{codenum}, numbersep=6pt,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecom}\itshape,
+  stringstyle=\color{codestr},
+  frame=single, rulecolor=\color{codenum!50},
+  breaklines=true, breakatwhitespace=false, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, tabsize=2,
+  xleftmargin=1.6em, framexleftmargin=1.2em,
+  inputencoding=utf8, extendedchars=true,
+  literate={ą}{{\k a}}1 {ę}{{\k e}}1 {ó}{{\'o}}1 {ć}{{\'c}}1 {ł}{{\l}}1 {ń}{{\'n}}1
+           {ś}{{\'s}}1 {ź}{{\'z}}1 {ż}{{\.z}}1 {Ą}{{\k A}}1 {Ę}{{\k E}}1 {Ó}{{\'O}}1
+           {Ć}{{\'C}}1 {Ł}{{\L}}1 {Ń}{{\'N}}1 {Ś}{{\'S}}1 {Ź}{{\'Z}}1 {Ż}{{\.Z}}1
+           {–}{{--}}1 {—}{{---}}1 {„}{{,,}}1 {”}{{''}}1 {→}{{$\to$}}1 {×}{{$\times$}}1,
+}
+\lstdefinestyle{pyc}{style=proj, language=Python}
+\lstdefinestyle{shc}{style=proj, language=bash}
+\lstdefinestyle{plain}{style=proj, numbers=none, xleftmargin=0.5em, framexleftmargin=0.3em}
+\lstset{style=proj}
+
+\captionsetup{font=small, labelfont=bf, skip=6pt}
+\captionsetup[table]{position=above}
+\captionsetup[figure]{position=below}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.08}
+
+\newcommand{\kod}[1]{\texttt{#1}}
+% Wszystkie liczby z wyników to makra z pliku generowanego przez generuj.py.
+\input{tables_generated.tex}
+\graphicspath{{../plots/full/}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large Politechnika Krakowska im.\ Tadeusza Kościuszki\par}
+{\large Studia II stopnia\par}
+\vspace{2.5cm}
+{\Large\bfseries Big Data: projekt 2\par}
+\vspace{1.2cm}
+{\LARGE\bfseries Partie szachowe Lichess w Apache Spark\par}
+\vspace{0.6cm}
+{\large przewidywanie wyniku partii przed jej rozpoczęciem\\
+oraz odkrywanie częstych wzorców w debiutach\par}
+\vfill
+\begin{tabular}{rl}
+Autor: & Jakub Balicki (praca samodzielna)\\
+Nr albumu: & 148889\\
+Grupa: & 1\\
+Prowadząca: & mgr inż.\ Maryna Łukaczyk\\
+Data: & grudzień 2026\\
+\end{tabular}
+\vspace{2cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Problemy i dane}
+
+\subsection{Dwa problemy}
+\paragraph{Problem A: klasyfikacja.} Czy na podstawie informacji dostępnych \emph{przed pierwszym ruchem} (rankingi Elo obu graczy, tempo, rodzaj turnieju, kod debiutu) da się przewidzieć wynik partii: wygraną białych, remis lub wygraną czarnych? Najważniejsze jest pytanie kontrolne: czy uczenie maszynowe daje coś więcej niż sam wzór Elo, który przelicza różnicę rankingów na oczekiwany wynik
+\[
+E_{\text{białe}} = \frac{1}{1 + 10^{-\Delta/400}}, \qquad \Delta = \text{Elo}_{\text{białe}} - \text{Elo}_{\text{czarne}}.
+\]
+Problem rozwiązuję w dwóch wariantach: trzy klasy (białe / remis / czarne) oraz binarnie (czy białe wygrały), w którym można policzyć ROC AUC.
+
+\paragraph{Problem B: częste wzorce.} Jakie początki partii (pierwsze \nPolruchyB{} półruchów) występują razem częściej, niż wynikałoby to z przypadku, i jak zależą od poziomu graczy? Każda partia to transakcja z elementami w rodzaju \kod{1w:e4}, \kod{1b:c5} (numer ruchu, strona, ruch w notacji SAN). Szukam zbiorów częstych i reguł asocjacyjnych algorytmem FP-Growth. W głównym wariancie \textbf{wynik partii nie jest elementem transakcji}: problem B opisuje same debiuty, a przewidywanie wyniku należy do problemu A.
+
+Oba problemy dotyczą tych samych partii, ale korzystają z różnych kolumn: A z nagłówków, B z ruchów.
+
+\subsection{Źródło i wycinek}
+Dane pochodzą z Lichess Open Database (\url{https://database.lichess.org/}, licencja CC0), plik z partiami rankingowymi z września 2026. Używam tego samego wycinka co w projekcie 1: pierwsze 5,5~GB rozpakowanego pliku PGN, zapisane w HDFS kontenera z projektu 1. Wszystkie partie z wycinka pochodzą z jednego dnia (\dataOd), co jest ograniczeniem opisanym w punkcie~\ref{sec:ograniczenia}. Sposób pobrania opisuje \kod{docs/DANE.md}.
+
+Plik czytam w Sparku bezpośrednio z HDFS (\kod{newAPIHadoopFile} z separatorem rekordów \kod{\textbackslash n\textbackslash n[Event "}), więc jeden rekord RDD to jedna partia. Parser nagłówków i ruchów (\kod{src/pgn.py}) to niezmieniona kopia z projektu 1, co sprawdza test \kod{test\_pgn\_copy}.
+
+\subsection{Czyszczenie}
+Reguły czyszczenia (\kod{src/clean.py}) są sprawdzane po kolei, a każda partia dostaje pierwszy pasujący powód odrzucenia. Z \nWszystkie{} wczytanych partii zostało \nCzyste{} (\pCzyste). Partie z botami odrzucam celowo: boty grają według innych zasad niż ludzie, a ranking bota nie mówi tego samego co ranking człowieka.
+
+\begin{table}[H]
+\centering
+\caption{Odrzucone partie według powodu (\kod{wyniki/full/czyszczenie.csv}).}
+\tabCzyszczenie
+\end{table}
+
+Czyste partie zapisuję w formacie Parquet podzielonym na katalogi według tempa: lokalnie (\czasParquet~s) i w HDFS (\czasParquetHdfs~s). Wczytanie i oczyszczenie całego pliku zajmuje \czasParsowania~s. Dalsze kroki czytają już tylko Parquet.
+
+\section{Statystyki i zależności}
+
+\subsection{Statystyki opisowe}
+W danych jest \nGracze{} różnych graczy, \nKodyEco{} kodów ECO i \nRodzinyDebiutow{} rodzin debiutów. Białe wygrywają \pWygraneBiale{} partii, czarne \pWygraneCzarne, remisów jest tylko \pRemisy. Ta mała liczba remisów jest najważniejszą cechą danych dla problemu A: klasa „remis” jest bardzo rzadka.
+
+\begin{table}[H]
+\centering
+\caption{Statystyki opisowe atrybutów liczbowych (\kod{eda/opisowe.csv}). Kwartyle są przybliżone (\kod{approxQuantile}).}
+\small\tabOpisowe
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Liczba partii i wyniki według tempa (\kod{eda/tempo.csv}).}
+\tabTempo
+\end{table}
+
+Udział remisów rośnie z długością partii: od \pRemisUltrabullet{} w ultrabullecie do \pRemisClassical{} w partiach klasycznych. W blitzu zależy też od poziomu: od \remisBlitzMin{} (średnie Elo \remisBlitzMinElo) do \remisBlitzMax{} (\remisBlitzMaxElo). Partie turniejowe to \pArena{} (arena) i \pSwiss{} (system szwajcarski), reszta to zwykłe partie rankingowe.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{rozklad_elo.png}\hfill
+\includegraphics[width=0.49\textwidth]{wyniki_wg_tempa.png}
+\caption{Rozkład rankingu Elo i wyniki według tempa.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Najczęstsze rodziny debiutów (\kod{eda/debiuty\_top20.csv}).}
+\small\tabDebiuty
+\end{table}
+
+\subsection{Korelacje i testy zależności}
+Korelacje liczę klasą \kod{pyspark.ml.stat.Correlation} (Pearson i Spearman) na wektorze atrybutów liczbowych oraz wyniku białych \kod{white\_score} (1, 0,5, 0). Najważniejsze wnioski:
+\begin{itemize}
+\item korelacja wyniku z różnicą Elo jest dodatnia, ale słaba: Pearson \rDiffScore, Spearman \rhoDiffScore. Pojedyncza partia jest bardzo losowa, nawet gdy ranking dobrze opisuje średnią;
+\item Elo białych i czarnych jest silnie skorelowane (\rWhiteBlack), bo Lichess kojarzy graczy o podobnym rankingu. Dlatego różnica Elo ma małą wariancję (odchylenie \diffOdch{} punktu), a w modelach używam różnicy i średniej zamiast dwóch surowych rankingów (Elo białych i średnia są skorelowane na poziomie \rWhiteMean);
+\item lepsi gracze częściej grają krótsze tempa: korelacja średniego Elo z czasem bazowym jest ujemna (\rEloBase{} Pearson, \rhoEloBase{} Spearman).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{korelacje.png}
+\caption{Macierze korelacji Pearsona i Spearmana.}
+\end{figure}
+
+Dla cech kategorycznych używam testu $\chi^2$ niezależności (\kod{ChiSquareTest}) i współczynnika V Craméra, który nie rośnie z liczbą obserwacji tak jak samo $\chi^2$. Przy ponad dwóch milionach partii każdy test wychodzi istotny, więc o sile związku mówi dopiero V.
+
+\begin{table}[H]
+\centering
+\caption{Test $\chi^2$ i V Craméra: cecha a wynik partii (\kod{eda/chi2.csv}).}
+\tabChi
+\end{table}
+
+Przedział różnicy Elo ma najsilniejszy związek z wynikiem (V = \vDiff), tempo słabszy (\vTempo), a grupa ECO (\vEco) i rodzaj partii (\vEvent) bardzo słaby. Już tu widać, że debiut niewiele mówi o wyniku, jeśli nie zna się graczy.
+
+\subsection{Czy wzór Elo pasuje do Lichess?}
+Rysunek~\ref{fig:elo} porównuje średni wynik białych w przedziałach różnicy Elo z wartością ze wzoru. Wzór przecenia faworyta: przy średniej różnicy \diffPrzyklad{} punktu białe zdobywają średnio \wynikPrzyklad{} punktu, a wzór przewiduje \eloPrzyklad. Przy równych rankingach białe zdobywają \wynikZero{} punktu, czyli mają przewagę pierwszego ruchu, której wzór nie zna. Oba odchylenia może poprawić model uczony na danych.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{wynik_vs_roznica_elo.png}\hfill
+\includegraphics[width=0.49\textwidth]{remisy_vs_elo.png}
+\caption{Wynik białych a różnica Elo (z krzywą wzoru) oraz udział remisów a średnie Elo.}\label{fig:elo}
+\end{figure}
+
+\section{Architektura i przepływ}
+Projekt działa na jednym komputerze (Kubuntu, 16 rdzeni, 32~GB RAM). Spark 3.5 działa w trybie \kod{local[*]} (16 wątków, sterownik z 12~GB pamięci). Dane wejściowe są w HDFS kontenera Hadoop z projektu 1, a wyniki trafiają do plików CSV/JSON, do Parquet oraz do lokalnej bazy MongoDB z projektu 1 (kolekcje \kod{p2\_metrics} i \kod{p2\_rules}).
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  box/.style={draw, rounded corners=2pt, fill=blue!6, minimum height=1.1cm, align=center, text width=2.5cm},
+  hbox/.style={box, fill=orange!14},
+  dbox/.style={box, fill=green!12},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  node distance=0.5cm and 0.6cm
+]
+\node[hbox] (hdfs) {HDFS\\PGN 5,5 GB};
+\node[box, right=of hdfs] (load) {\kod{load\_pgn}\\\kod{clean}\\RDD $\to$ DataFrame};
+\node[hbox, right=of load] (pq) {Parquet\\(tempo)};
+\node[box, above right=0.2cm and 0.6cm of pq] (eda) {\kod{describe}\\\kod{dependencies}\\statystyki, $\chi^2$};
+\node[box, right=of pq] (a) {\kod{a\_dataset}\\\kod{a\_train}\\\kod{a\_evaluate}};
+\node[box, below right=0.2cm and 0.6cm of pq] (b) {\kod{b\_fpm}\\FP-Growth\\PrefixSpan};
+\node[dbox, right=of a] (out) {\kod{wyniki/}\\CSV, JSON\\wykresy};
+\node[dbox, below=of out] (mongo) {MongoDB\\\kod{p2\_metrics}\\\kod{p2\_rules}};
+\node[dbox, above=of out] (mod) {\kod{modele/}\\PipelineModel};
+\draw[arr] (hdfs) -- (load);
+\draw[arr] (load) -- (pq);
+\draw[arr] (pq) -- (eda);
+\draw[arr] (pq) -- (a);
+\draw[arr] (pq) -- (b);
+\draw[arr] (eda.east) -| (out.north west);
+\draw[arr] (a) -- (out);
+\draw[arr] (a) -- (mod);
+\draw[arr] (b.east) -- (mongo.west);
+\draw[arr] (out) -- (mongo);
+\end{tikzpicture}}
+\caption{Przepływ danych. Pomarańczowe: dane wejściowe i pośrednie, zielone: wyniki.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Pliki źródłowe (katalog \kod{src/}).}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.4cm}p{9.2cm}}
+\toprule
+Plik & Zadanie\\
+\midrule
+\kod{config.py}, \kod{config.yaml} & ścieżki, tryb \kod{full}/\kod{probka}, wszystkie parametry modeli i progi\\
+\kod{spark\_session.py} & jedna funkcja tworząca sesję Spark z ustawieniami HDFS\\
+\kod{pgn.py}, \kod{parse.py} & parser PGN (kopia z projektu 1) i zamiana partii na wiersz o stałym schemacie\\
+\kod{load\_pgn.py}, \kod{clean.py}, \kod{prepare.py} & odczyt z HDFS, reguły czyszczenia z licznikami, zapis Parquet\\
+\kod{describe.py}, \kod{dependencies.py}, \kod{eda\_plots.py} & statystyki opisowe, korelacje, $\chi^2$, wykresy EDA\\
+\kod{a\_dataset.py} & etykiety, podział train/test (losowy i kontrolny po graczach)\\
+\kod{a\_pipeline.py} & pipeline cech i klasyfikatora (\kod{Pipeline} z \kod{pyspark.ml})\\
+\kod{a\_baselines.py}, \kod{metrics.py} & punkty odniesienia (klasa większościowa, wzór Elo) i metryki\\
+\kod{a\_train.py}, \kod{a\_evaluate.py} & uczenie, strojenie \kod{CrossValidator}, ocena na teście\\
+\kod{b\_fpm.py} & transakcje, FP-Growth dla kilku progów, kategorie i stabilność reguł, PrefixSpan\\
+\kod{mongo\_store.py}, \kod{evaluate\_saved.py} & zapis do MongoDB i sprawdzenie powtarzalności zapisanych modeli\\
+\kod{ab\_plots.py} & wykresy problemów A i B\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cache i persist.} DataFrame trzymam w pamięci tylko wtedy, gdy idzie do kilku akcji: surowe partie po parsowaniu (\kod{persist(MEMORY\_AND\_DISK)}, bo zliczanie powodów odrzucenia i zapis Parquet czytałyby PGN dwa razy, a przy braku pamięci Spark zrzuci część na dysk zamiast liczyć od nowa), kolumny do statystyk w \kod{describe.py} i \kod{dependencies.py} (kilkanaście agregacji), zbiory train/walidacja/test w problemie A (każda konfiguracja siatki i każda metryka czyta je ponownie), predykcje przy liczeniu metryk oraz transakcje w FP-Growth (cztery pary progów i dwie połowy). Po użyciu wywołuję \kod{unpersist()}, żeby przy sterowniku z 12~GB nie trzymać jednocześnie kilku dużych zbiorów.
+
+Każdy skrypt można uruchomić z przełącznikiem \kod{--probka}: wtedy działa na małej próbce z początku pliku i zapisuje wyniki do \kod{wyniki/probka}; służy to do szybkiego sprawdzenia całego przepływu przed uruchomieniem na pełnych danych. Testy jednostkowe (\kod{pytest}) sprawdzają parser, reguły czyszczenia, metryki, pipeline cech i funkcje problemu B na małych danych.
+
+\section{Problem A: przewidywanie wyniku}
+
+\subsection{Podział danych}
+Na samym początku odkładam losowo 20\% partii jako zbiór testowy (\nTest{} partii, ziarno \ziarno). Test nie bierze udziału ani w uczeniu, ani w wyborze parametrów. Z pozostałej części uczącej (\nCzescUczaca{} partii) losuję \nTrain{} partii (\fracTrain) i na nich uczę modele, bo strojenie z walidacją krzyżową na całości trwałoby kilka razy dłużej. Statystyki z poprzedniego punktu i problem B liczę na wszystkich danych.
+
+\paragraph{Kontrola: podział po graczach.} Przy podziale losowym ten sam gracz może mieć partie w obu zbiorach: \nTestGraczeZnani{} z \nTestGracze{} graczy z testu gra też w części uczącej, a \pTestPartieZnane{} partii testowych ma co najmniej jednego „znanego” gracza. Model mógłby więc nauczyć się konkretnych osób. Dlatego robię drugi podział: każdy gracz trafia do jednego z pięciu kubełków według hasha nicku; test to partie, w których obaj gracze są w kubełku 0, a train to partie, w których żaden nie jest. Partie mieszane (\nPsMieszane) odpadają. W tym podziale train (\nPsTrain) i test (\nPsTest) mają \nPsWspolni{} wspólnych graczy. Wyniki obu podziałów porównuję w punkcie~\ref{sec:gracze}.
+
+\subsection{Cechy}
+Wszystkie cechy są znane przed pierwszym ruchem. Kod ECO i nazwa debiutu są w nagłówku PGN, ale Lichess ustala je po kilku pierwszych ruchach, więc traktuję je jako informację o \emph{zamiarze} graczy (np.\ graczu, który zawsze gra obronę sycylijską), a nie o przebiegu partii. Model bez cech debiutu (LR na samej różnicy Elo) jest w porównaniu osobno.
+
+\begin{table}[H]
+\centering
+\caption{Cechy problemu A i ich przygotowanie (\kod{src/a\_pipeline.py}).}
+\small
+\begin{tabular}{p{3.6cm}p{11cm}}
+\toprule
+Cecha & Przygotowanie\\
+\midrule
+\kod{elo\_diff}, \kod{elo\_mean} & różnica i średnia rankingów zamiast dwóch skorelowanych rankingów\\
+\kod{elo\_expected} & wartość wzoru Elo; daje LR gotową nieliniową funkcję różnicy\\
+\kod{base\_seconds}, \kod{increment} & czas bazowy i dodawany po ruchu z \kod{TimeControl}\\
+\kod{white\_titled}, \kod{black\_titled} & flagi 0/1 (gracz z tytułem, np.\ GM, FM)\\
+\kod{tempo}, \kod{event\_kind}, \kod{eco\_group} & \kod{StringIndexer} + \kod{OneHotEncoder}\\
+\kod{eco\_r}, \kod{opening\_r} & kod ECO i rodzina debiutu; wartości rzadsze niż 0,1\% w train zamieniam na \kod{inne} (\nEcoCzeste{} kodów i \nRodzinyCzeste{} rodzin zostaje)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pipeline składa się z \kod{SQLTransformer} (zamiana rzadkich wartości, flagi, wzór Elo), \kod{StringIndexer} i \kod{OneHotEncoder} (z \kod{handleInvalid="keep"}, więc nowe wartości w teście nie psują modelu), \kod{VectorAssembler} i, tylko dla regresji logistycznej, \kod{StandardScaler}. Listę częstych wartości liczę wyłącznie na zbiorze uczącym. Cały pipeline z modelem zapisuję jako \kod{PipelineModel}, więc te same przekształcenia działają przy ocenie i po ponownym wczytaniu.
+
+\subsection{Modele i punkty odniesienia}
+\begin{itemize}
+\item \textbf{klasa większościowa}: zawsze „białe wygrywają”, z prawdopodobieństwami równymi częstościom klas w train;
+\item \textbf{wzór Elo}: $P(\text{białe}) = (1-d)E$, $P(\text{remis}) = d$, $P(\text{czarne}) = (1-d)(1-E)$, gdzie $d$ to udział remisów w train (\pTrainRemis); w wariancie binarnym $P = E$;
+\item \textbf{regresja logistyczna} (LR, wieloklasowa i binarna), \textbf{las losowy} (RF) i \textbf{gradient boosting} (GBT, tylko binarnie, bo \kod{GBTClassifier} w Spark nie obsługuje wielu klas);
+\item \textbf{LR z wagami klas} (\kod{weightCol}): waga $n / (3 n_k)$, czyli remis ma wagę \wagaRemis, a wygrana białych \wagaBiale. To odpowiedź na niezrównoważenie klas;
+\item \textbf{LR tylko na różnicy Elo}: sprawdza, ile dają wszystkie pozostałe cechy.
+\end{itemize}
+
+\subsection{Dobór parametrów}
+Najpierw porównałem modele z parametrami domyślnymi na walidacji wydzielonej z train (\nWalidacja{} partii). Potem stroiłem je \kod{CrossValidator} z 3 foldami wewnątrz train, z log loss jako kryterium dla 3 klas (lepiej niż accuracy odróżnia dobre prawdopodobieństwa od złych, gdy prawie wszystkie modele przewidują tylko dwie klasy) i z ROC AUC dla wariantu binarnego. Sprawdziłem \nKonfiguracji{} konfiguracji, strojenie zajęło ok.\ \czasStrojenia{} minut.
+
+\begin{table}[H]
+\centering
+\caption{Modele bez strojenia na walidacji (\kod{a/bez\_strojenia.json}).}
+\small\tabBezStrojenia
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Wynik strojenia \kod{CrossValidator} (\kod{a/strojenie.json}).}
+\footnotesize\tabStrojenie
+\end{table}
+
+Pełna siatka ze średnimi i odchyleniami jest w dodatku~\ref{sec:siatka}. Najlepsze parametry: LR \bestLr, RF \bestRf, GBT \bestGbt. Różnice między konfiguracjami są małe w porównaniu z odchyleniem między foldami, co samo w sobie mówi, że w danych nie ma wiele więcej do znalezienia.
+
+\subsection{Wyniki na zbiorze testowym}
+
+\begin{table}[H]
+\centering
+\caption{Wariant trzyklasowy na teście (\kod{a/porownanie\_test.csv}). Czułość remisu = recall klasy „remis”.}
+\small\tabTest
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Wariant binarny (czy białe wygrały) na teście.}
+\small\tabTestBin
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{a_porownanie_3_klasy.png}
+\caption{Porównanie modeli w wariancie trzyklasowym. Szare słupki to punkty odniesienia.}
+\end{figure}
+
+Najlepszy model trzyklasowy według log loss to \najlepszyTrzy{} (log loss \llNajlepszy{}, o \llZysk{} mniej niż wzór Elo). W wariancie binarnym najlepszy jest \najlepszyBin{} z ROC AUC \aucNajlepszy, czyli o \aucZysk{} więcej niż sam wzór Elo (\aucElo). Accuracy wzoru Elo w wariancie trzyklasowym to \accElo, a LR \accLr, przy \accWiek{} dla klasy większościowej.
+
+\subsection{Macierze pomyłek i remisy}
+Klasyczne modele (wzór Elo, LR, RF) prawie nigdy nie przewidują remisu: LR przewiduje remis w \nPredRemisLr{} partiach testowych, choć remisów jest \nRemisTest. Przy udziale remisów \pRemisy{} żadna cecha nie podnosi prawdopodobieństwa remisu powyżej prawdopodobieństwa wygranej którejś strony, więc remis nigdy nie jest najbardziej prawdopodobną klasą. Dlatego F1 makro tych modeli jest niskie, a czułość remisu wynosi \czRemisLr.
+
+LR z wagami klas przewiduje remis \nPredRemisLrWagi{} razy i osiąga czułość remisu \czRemisLrWagi, ale płaci za to spadkiem accuracy (\accLrWagi) i F1 makro (\fMakroLrWagi) oraz dużo gorszym log loss (\llLrWagi), bo wagi zawyżają prawdopodobieństwo remisu. Wagi warto stosować tylko wtedy, gdy wykrycie remisu jest ważniejsze niż trafność ogółem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{a_macierze_pomylek.png}
+\caption{Macierze pomyłek na teście (procent wiersza, czyli czułość dla każdej prawdziwej klasy).}
+\end{figure}
+
+\subsection{Wyniki według tempa}
+\begin{table}[H]
+\centering
+\caption{ROC AUC (wariant binarny) według tempa (\kod{a/tempo\_test.csv}).}
+\small\tabTempoAuc
+\end{table}
+
+Wynik najłatwiej przewidzieć w ultrabullecie (najmniej partii w teście): tam różnica umiejętności (szybkość ręki, znajomość schematów) prawdopodobnie przekłada się na wynik najbardziej bezpośrednio. W bullecie i blitzu, gdzie gra najwięcej osób, AUC jest najniższe. We wszystkich tempach modele ML i wzór Elo różnią się dopiero na trzecim miejscu po przecinku.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{a_roc_auc_wg_tempa.png}
+\caption{ROC AUC według tempa.}
+\end{figure}
+
+\subsection{Co model wykorzystuje}
+\begin{table}[H]
+\centering
+\begin{minipage}{0.45\textwidth}\centering
+\caption{Ważność grup cech: RF.}
+\small\tabWaznoscRf
+\end{minipage}\hfill
+\begin{minipage}{0.45\textwidth}\centering
+\caption{Ważność grup cech: GBT.}
+\small\tabWaznoscGbt
+\end{minipage}
+\end{table}
+
+Ważności sumuję po wszystkich kolumnach one-hot danej cechy. W lesie losowym cechy rankingu (\kod{elo\_diff} i \kod{elo\_expected}) mają łącznie \waznoscRoznicyRf{} ważności, a cechy debiutu (ECO, grupa, rodzina) \waznoscDebiutuRf. Nawet ta część ważności przypisana debiutowi nie oznacza, że debiut pomaga przewidywać: kod ECO ma po zamianie rzadkich wartości \nEcoCzeste{} poziomów, więc drzewo łatwo znajduje w nim podziały dopasowane do szumu. Pokazuje to porównanie z LR na samej różnicy Elo (tabela testowa): wszystkie dodatkowe cechy razem poprawiają log loss LR tylko o \llZyskCech, a ROC AUC o \aucZyskCech, a las losowy z tymi samymi cechami jest gorszy niż prosta LR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{a_waznosc_cech.png}
+\caption{Ważność grup cech w RF i GBT.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Największe co do modułu współczynniki LR binarnej (cechy standaryzowane, \kod{a/wspolczynniki\_lr.csv}).}
+\small\tabWspolczynniki
+\end{table}
+
+\subsection{Kontrola: podział po graczach}\label{sec:gracze}
+\begin{table}[H]
+\centering
+\caption{Te same modele uczone i oceniane na podziale po graczach (\kod{a/kontrola\_graczy.csv}).}
+\small\tabGracze
+\end{table}
+
+Wyniki przy podziale po graczach są bardzo podobne do wyników przy podziale losowym (np.\ ROC AUC GBT: \aucGbtLosowy{} i \aucGbtGracze). Model nie korzysta więc z zapamiętania konkretnych graczy i podział losowy nie zawyża ocen. Drobne różnice wynikają też z tego, że zbiory w obu podziałach są różne (inne partie, mniejszy test).
+
+\section{Problem B: częste wzorce w debiutach}
+
+\subsection{Transakcje i progi}
+Transakcja to zbiór pierwszych \nPolruchyB{} półruchów partii, każdy z numerem ruchu i stroną (np.\ \kod{2b:Nc6}). Numer jest potrzebny, bo FP-Growth nie zna kolejności: bez niego \kod{e4} białych w 1. ruchu i w 10. ruchu byłyby tym samym elementem. W danych jest \nTransakcje{} transakcji i \nElementy{} różnych elementów. FP-Growth (\kod{pyspark.ml.fpm.FPGrowth}) uruchamiam dla czterech par progów:
+
+\begin{table}[H]
+\centering
+\caption{Liczba wzorców i czas dla różnych progów (\kod{b/progi.csv}).}
+\tabProgi
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{b_progi.png}
+\caption{Liczba zbiorów częstych i reguł (skala logarytmiczna) oraz czas dla różnych progów.}
+\end{figure}
+
+Jako ustawienie główne wybrałem minSupport \mainSupport{} i minConfidence \mainConfidence{}: \mainZbiory{} zbiorów częstych i \mainReguly{} reguł w \mainCzas~s. Wyższy próg zostawia prawie wyłącznie oczywiste początki (\kod{1w:e4}), niższy daje kilka tysięcy reguł, w większości wariantów tych samych linii.
+
+\subsection{Zbiory częste}
+\begin{table}[H]
+\centering
+\caption{Najczęstsze zbiory z co najmniej czterema półruchami (\kod{b/zbiory\_top.csv}).}
+\small\tabZbiory
+\end{table}
+
+Najczęstszy czteropółruchowy początek to \topZbior{} (\topZbiorSupport{} partii), czyli otwarcie partii hiszpańskiej, włoskiej i szkockiej przed ich rozejściem się.
+
+\subsection{Reguły i ich kategorie}
+Sama lista reguł posortowana po lift jest mało czytelna, bo wiele reguł to ta sama para ruchów w dwie strony. Dlatego dzielę reguły na trzy kategorie według numerów półruchów (następnik ma w każdej regule jeden element):
+\begin{itemize}
+\item \textbf{odbicie} (\nRegOdbicie{} reguł): następnik to bicie na tym samym polu, na którym przeciwnik bił półruch wcześniej, np.\ \kod{3w:exd5} $\Rightarrow$ \kod{3b:exd5}. Taka odpowiedź jest praktycznie wymuszona, więc reguła jest trywialna;
+\item \textbf{wsteczna} (\nRegWsteczna): następnik jest wcześniejszy niż któryś ruch z poprzednika („jeśli później padł ruch X, to wcześniej musiał paść Y”). To zwykle wynika wprost z zasad gry, np.\ \kod{2w:Bg2} wymaga wcześniej ruchu pionem g, więc mimo dużego lift też jest trywialna;
+\item \textbf{do przodu} (\nRegPrzod): następnik jest późniejszy niż wszystkie ruchy z poprzednika. Tylko takie reguły można czytać jako „po tych ruchach zwykle pada ten ruch”, czyli jako plan lub teorię debiutu.
+\end{itemize}
+Średnia ufność reguł do przodu to \confPrzod, a średni lift \liftPrzod.
+
+\begin{table}[H]
+\centering
+\caption{Reguły „do przodu” z największym lift (\kod{b/reguly\_do\_przodu\_top\_lift.csv}).}
+\small\tabRegulyPrzod
+\end{table}
+
+Trzy najciekawsze reguły (z czołówki według lift):
+\begin{enumerate}
+\item \przodAPoprz{} $\Rightarrow$ \przodANast{} (support \przodASupp, ufność \przodAConf, lift \przodALift): po \kod{g3} białych w pierwszym ruchu niemal zawsze idzie goniec na g2 (fianchetto). Lift jest tak duży, bo \kod{2w:Bg2} poza tym schematem prawie nie występuje. Ten sam schemat pojawia się też ruch później (\kod{2w:g3} $\Rightarrow$ \kod{3w:Bg2});
+\item \przodBPoprz{} $\Rightarrow$ \przodBNast{} (support \przodBSupp, ufność \przodBConf, lift \przodBLift): na gambit 1.\,d4 e5 białe w ponad połowie partii przyjmują pionka. Reguła pokazuje typową reakcję na rzadki, agresywny debiut czarnych;
+\item \przodCPoprz{} $\Rightarrow$ \przodCNast{} (support \przodCSupp, ufność \przodCConf, lift \przodCLift): debiut Larsena, fianchetto po stronie hetmańskiej; ma najwyższą ufność z tej trójki.
+\end{enumerate}
+Reguły z największym lift opisują więc rzadkie, ale konsekwentnie grane systemy i odpowiedzi, a nie najpopularniejsze debiuty. Reguły o największej ufności to z kolei główne linie znanych debiutów (tabela~\ref{tab:conf}).
+
+\begin{table}[H]
+\centering
+\caption{Reguły z największą ufnością (\kod{b/reguly\_top\_confidence.csv}).}\label{tab:conf}
+\small\tabRegulyConf
+\end{table}
+
+\subsection{Stabilność reguł}
+Żeby sprawdzić, czy reguły nie są przypadkowe, podzieliłem transakcje losowo na dwie połowy i uruchomiłem FP-Growth osobno na każdej. Połowy dały \stabA{} i \stabB{} reguł, z czego \stabWspolne{} wspólnych. Korelacja lift wspólnych reguł wynosi \stabKorelacja, średnia różnica ufności \stabSrConf, a największa \stabMaxConf. Reguły są więc stabilne; różnice dotyczą głównie reguł tuż przy progu wsparcia.
+
+\subsection{Debiuty a poziom graczy}
+\begin{table}[H]
+\centering
+\caption{Udział najczęstszych początków (4 półruchy) w przedziałach średniego Elo pary (\kod{b/poczatki\_wg\_elo.csv}).}
+\small\tabPoczatkiElo
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{b_poczatki_wg_elo.png}
+\caption{Najczęstsze początki partii a poziom graczy.}
+\end{figure}
+
+Początek \poczatekTop{} gra \poczatekTopNisko{} par poniżej 1200 Elo, ale tylko \poczatekTopWysoko{} par powyżej 2400. Słabsi gracze grają kilka podręcznikowych linii, a mocniejsi częściej wybierają systemy, w których przeciwnik ma mniej przygotowanych odpowiedzi. Dla porównania uruchomiłem też PrefixSpan (\kod{pyspark.ml.fpm.PrefixSpan}) na \psFrakcja{} partii (\psSekwencje{} sekwencji, minSupport \psSupport, długość do \psMaxLen): znalazł \psWzorce{} wzorców sekwencyjnych w \psCzas~s. PrefixSpan zna kolejność, więc nie potrzebuje numerów ruchów (wzorzec może jednak pominąć ruchy pośrednie, więc jego sekwencje nie są dokładnie pierwszymi ruchami partii). Na \psFrakcja{} danych liczył \psCzas~s, FP-Growth na wszystkich partiach \mainCzas~s. Najczęstsza sekwencja to ta sama linia co najczęstszy zbiór częsty.
+
+\begin{table}[H]
+\centering
+\caption{Najczęstsze sekwencje z PrefixSpan (\kod{b/prefixspan\_top.csv}).}
+\small\tabPrefixspan
+\end{table}
+
+\section{Wybór końcowych rozwiązań}
+\paragraph{Problem A.} Jako model końcowy wybieram \textbf{regresję logistyczną na wszystkich cechach} (parametry \bestLr). Ma najlepszy log loss w wariancie trzyklasowym (\llLr) i najlepsze ROC AUC w wariancie binarnym (\aucLr). Jest też najprostsza i najszybsza, a jej współczynniki da się czytać wprost. Las losowy i GBT nie dały nic więcej, a uczą się wielokrotnie dłużej. Wariant z wagami klas zostawiam tylko do zastosowań, w których ważniejsze jest wykrycie remisu niż trafność ogółem. W praktyce przewaga nad samym wzorem Elo jest mała (punkt~\ref{sec:wnioski}), więc uczciwy wniosek brzmi: model końcowy to dobrze skalibrowany wzór Elo z kilkoma poprawkami.
+
+\paragraph{Problem B.} Wybieram FP-Growth z progami minSupport \mainSupport{} i minConfidence \mainConfidence{} oraz filtrem kategorii „do przodu”. Te progi dają \nRegPrzod{} reguł „do przodu”, które da się przejrzeć ręcznie, są stabilne między połowami danych i liczą się w \mainCzas~s. Lift służy do znajdowania systemów i typowych odpowiedzi, a ufność do głównych linii debiutów.
+
+\section{Zapis, powtarzalność i MongoDB}
+Każdy model problemu A jest zapisany jako \kod{PipelineModel} w \kod{modele/full}, a model FP-Growth, zbiory częste i reguły jako Parquet w \kod{data/problem\_b/full}. Skrypt \kod{evaluate\_saved.py} wczytuje wszystkie modele, liczy metryki na zapisanym teście jeszcze raz i porównuje je z \kod{test.json}. Największa różnica wynosi \maxRoznicaZapis{} (tolerancja $10^{-5}$, bo metryki są zaokrąglane do 6 miejsc), wynik sprawdzenia: \zapisZgodny. Reguły z wczytanego modelu FP-Growth są identyczne z regułami w Parquet.
+
+Metryki (\nMongoMetryki{} dokumentów) i reguły (\nMongoReguly{} dokumentów) trafiają do MongoDB z projektu 1 (TLS i uwierzytelnienie bez zmian). Zapis jest idempotentny: każdy dokument ma klucz z modelu, wariantu i metryki albo z treści reguły, a skrypt zapisuje wszystko dwa razy i sprawdza, że liczba dokumentów się nie zmienia.
+
+\section{Ograniczenia}\label{sec:ograniczenia}
+\begin{itemize}
+\item \textbf{Jeden dzień danych.} Wszystkie partie z wycinka 5,5~GB pochodzą z \dataOd. Nie da się sprawdzić, czy modele działają w innych miesiącach ani zrobić podziału czasowego (uczenie na wcześniejszych, test na późniejszych). Wniosek o małej przewadze ML nad Elo raczej się nie zmieni, ale konkretne liczby mogą.
+\item \textbf{Brak historii graczy.} Najmocniejsze cechy, jakich można by użyć (forma z ostatnich partii, wynik danego gracza danym debiutem, liczba partii na koncie), wymagają danych z dłuższego okresu niż jeden dzień.
+\item \textbf{Uczenie na próbie.} Modele są uczone na \nTrain{} partiach, a nie na całej części uczącej. Małe różnice między konfiguracjami w siatce i między modelami sugerują, że więcej danych niewiele by zmieniło, ale tego nie sprawdzałem.
+\item \textbf{Spark lokalnie.} Wszystko działa na jednym komputerze w trybie \kod{local[*]}. Kod nie zależy od trybu, ale czasy nie mówią nic o działaniu na klastrze.
+\item \textbf{ECO nie jest czysto „przed partią”.} Lichess ustala kod ECO po kilku ruchach. Model na samej różnicy Elo pokazuje, że wnioski nie zależą od tej cechy.
+\end{itemize}
+
+\section{Wnioski i praktyczne znaczenie}\label{sec:wnioski}
+\begin{enumerate}
+\item \textbf{Ranking prawie wyczerpuje informację dostępną przed partią.} Najlepszy model binarny ma ROC AUC \aucNajlepszy, a wzór Elo \aucElo. Cechy tempa, turnieju i debiutu prawie nic nie dodają, co zgadza się z bardzo małymi V Craméra.
+\item \textbf{Zysk z uczenia to głównie kalibracja.} Model poprawia to, w czym wzór się myli: przewagę pierwszego ruchu i przecenianie faworyta przy dużych różnicach. Widać to w log loss, a słabo w accuracy.
+\item \textbf{Remis jest praktycznie nieprzewidywalny} z informacji sprzed partii. Wagi klas wymuszają przewidywanie remisów, ale kosztem całej reszty.
+\item \textbf{Częste wzorce w debiutach to systemy, nie pojedyncze ruchy.} Reguły z największym lift opisują fianchetto i inne schematy, a popularność debiutów silnie zależy od poziomu graczy.
+\end{enumerate}
+
+Praktyczne znaczenie: przy kojarzeniu graczy albo w zakładach na wynik partii internetowej sam ranking jest prawie tak samo dobry jak model ML, więc nie warto budować złożonego modelu na danych sprzed partii. Lepiej dobrze skalibrować wzór Elo (przewaga białych, spłaszczenie przy dużych różnicach). Wzorce z problemu B mogą służyć do przygotowania repertuaru: pokazują, jakie linie są typowe na danym poziomie i jakie ruchy niemal zawsze następują po danym schemacie.
+
+\section{Uruchomienie}
+Wymagania (sprawdzone na Kubuntu, 16 rdzeni, 32~GB RAM): Python 3.12, Java 11 (OpenJDK), PySpark 3.5.10 w trybie lokalnym (bez osobnej instalacji Sparka), działający kontener HDFS z projektu 1 z plikiem PGN (albo te same części na dysku, \kod{input.source: local} w \kod{config.yaml}), opcjonalnie MongoDB z projektu 1. Wersje bibliotek są w \kod{requirements.txt}: pyspark 3.5.10, numpy 2.5.5, pandas 3.1.2, pyarrow 26.0.1, matplotlib 3.11.2, PyYAML 6.0.4, pymongo 4.20.2, pytest 9.2.0 oraz setuptools (PySpark 3.5 importuje \kod{distutils}, którego nie ma w Pythonie 3.12). Sposób pobrania danych opisuje \kod{docs/DANE.md}.
+\begin{lstlisting}[style=shc]
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+./run_all.sh --probka        # cały przepływ na próbce (ok. 8 min)
+./run_all.sh                 # pełne dane (ok. 45-60 min, głównie strojenie)
+.venv/bin/python -m pytest   # testy jednostkowe
+\end{lstlisting}
+\kod{run\_all.sh} uruchamia po kolei: wczytanie i czyszczenie, statystyki, zależności, wykresy EDA, podział, punkty odniesienia, uczenie (bez strojenia, strojenie, podział po graczach), ocenę, FP-Growth, zapis do MongoDB, sprawdzenie zapisanych modeli i wykresy, a na końcu generuje makra do tego sprawozdania. Logi z każdego kroku są w \kod{wyniki/logi}.
+
+\appendix
+\section{Pełna siatka strojenia}\label{sec:siatka}
+\begin{table}[H]
+\centering
+\caption{Wszystkie konfiguracje z \kod{CrossValidator} (\kod{a/strojenie\_wszystkie.csv}).}
+\footnotesize\tabStrojenieWszystkie
+\end{table}
+
+\section{Pozostałe kategorie reguł}
+\begin{table}[H]
+\centering
+\caption{Reguły wsteczne z największym lift.}
+\small\tabRegulyWsteczne
+\end{table}
+\begin{table}[H]
+\centering
+\caption{Reguły „odbicie” z największym lift.}
+\small\tabRegulyOdbicie
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Grupy ECO: liczba partii i wyniki (\kod{eda/eco\_grupy.csv}).}
+\small\tabEco
+\end{table}
+
+\end{document}
