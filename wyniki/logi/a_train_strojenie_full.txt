@@ -1,0 +1,7 @@
+lr {'metryka_cv': 'logLoss', 'najlepsze': {'regParam': 0.001, 'elasticNetParam': 0.5}, 'srednia': 0.808387, 'konfiguracje': 6, 'foldy': 3, 'czas_s': 68.6}
+rf {'metryka_cv': 'logLoss', 'najlepsze': {'numTrees': 100, 'maxDepth': 16}, 'srednia': 0.811117, 'konfiguracje': 6, 'foldy': 3, 'czas_s': 892.7}
+gbt_bin {'metryka_cv': 'areaUnderROC', 'najlepsze': {'maxIter': 30, 'maxDepth': 4}, 'srednia': 0.579315, 'konfiguracje': 4, 'foldy': 3, 'czas_s': 204.5}
+
+real	20m41,305s
+user	0m4,514s
+sys	0m1,731s
