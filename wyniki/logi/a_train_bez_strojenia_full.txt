@@ -1,0 +1,9 @@
+lr 3_klasy 0.533704 None
+rf 3_klasy 0.531948 None
+lr binarnie 0.550759 0.580302
+rf binarnie 0.550546 0.578749
+gbt binarnie 0.550383 0.579807
+
+real	1m9,610s
+user	0m1,723s
+sys	0m0,220s
