@@ -1,0 +1,100 @@
+{
+  "problem_a": {
+    "lr": {
+      "metryki_teraz": {
+        "accuracy": 0.536027,
+        "log_loss": 0.808218
+      },
+      "max_roznica": 0.0
+    },
+    "lr_wagi": {
+      "metryki_teraz": {
+        "accuracy": 0.357918,
+        "log_loss": 1.076103
+      },
+      "max_roznica": 0.0
+    },
+    "rf": {
+      "metryki_teraz": {
+        "accuracy": 0.535257,
+        "log_loss": 0.810586
+      },
+      "max_roznica": 0.0
+    },
+    "lr_tylko_elo": {
+      "metryki_teraz": {
+        "accuracy": 0.534943,
+        "log_loss": 0.810605
+      },
+      "max_roznica": 0.0
+    },
+    "lr_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.551661,
+        "log_loss": 0.67861,
+        "roc_auc": 0.580557
+      },
+      "max_roznica": 1.0000000000287557e-06
+    },
+    "rf_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.550857,
+        "log_loss": 0.680814,
+        "roc_auc": 0.579876
+      },
+      "max_roznica": 2.0000000000575113e-06
+    },
+    "gbt_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.550774,
+        "log_loss": 0.679168,
+        "roc_auc": 0.579516
+      },
+      "max_roznica": 5.000000000032756e-06
+    },
+    "lr_tylko_elo_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.550275,
+        "log_loss": 0.679048,
+        "roc_auc": 0.579018
+      },
+      "max_roznica": 9.000000000036756e-06
+    }
+  },
+  "problem_b": {
+    "reguly_parquet": 1860,
+    "reguly_w_podsumowaniu": 1860,
+    "reguly_modelu_bez_pary_w_parquet": 0,
+    "top3_lift": [
+      {
+        "poprzednik": [
+          "1w:g3"
+        ],
+        "nastepnik": [
+          "2w:Bg2"
+        ],
+        "lift": 52.012
+      },
+      {
+        "poprzednik": [
+          "2w:Bg2"
+        ],
+        "nastepnik": [
+          "1w:g3"
+        ],
+        "lift": 52.012
+      },
+      {
+        "poprzednik": [
+          "1w:d4",
+          "1b:e5"
+        ],
+        "nastepnik": [
+          "2w:dxe5"
+        ],
+        "lift": 51.954
+      }
+    ]
+  },
+  "wszystko_zgodne": true
+}

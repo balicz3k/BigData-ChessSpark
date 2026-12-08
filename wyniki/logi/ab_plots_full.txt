@@ -1,0 +1,11 @@
+Wykresy w /home/balicz3k/Documents/master-studies/BigData/ChessSpark/plots/full:
+  a_porownanie_3_klasy.png
+  a_roc_auc_wg_tempa.png
+  a_macierze_pomylek.png
+  a_waznosc_cech.png
+  b_progi.png
+  b_poczatki_wg_elo.png
+
+real	0m1,580s
+user	0m2,639s
+sys	0m0,124s

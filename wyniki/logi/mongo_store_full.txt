@@ -1,0 +1,6 @@
+zapis 1: {'p2_metrics': 76, 'p2_rules': 1860}
+zapis 2: {'p2_metrics': 76, 'p2_rules': 1860}
+
+real	0m5,023s
+user	0m1,223s
+sys	0m0,059s
