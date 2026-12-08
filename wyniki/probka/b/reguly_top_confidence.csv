@@ -1,0 +1,21 @@
+poprzednik,nastepnik,kategoria,odstep,support,confidence,lift
+2w:Nf3 3w:Bc4,1w:e4,wsteczna,-4,0.05885,1.0,1.745
+1b:e5 2w:Nf3 3w:Bc4,1w:e4,wsteczna,-4,0.04762,1.0,1.745
+1b:d5 2w:exd5,1w:e4,wsteczna,-2,0.04215,1.0,1.745
+1w:e4 2w:exd5,1b:d5,wsteczna,-1,0.04215,1.0,4.711
+2w:exd5,1b:d5,wsteczna,-1,0.04215,1.0,4.711
+2w:exd5,1w:e4,wsteczna,-2,0.04215,1.0,1.745
+2w:Nf3 2b:Nc6 3w:Bc4,1w:e4,wsteczna,-4,0.0364,1.0,1.745
+1b:e5 2w:Nf3 2b:Nc6 3w:Bc4,1w:e4,wsteczna,-4,0.03292,1.0,1.745
+2b:Qxd5,1b:d5,wsteczna,-2,0.02997,1.0,4.711
+1w:e4 2b:Qxd5,1b:d5,wsteczna,-2,0.02864,1.0,4.711
+1w:e4 2b:Qxd5,2w:exd5,wsteczna,-1,0.02864,1.0,23.723
+1b:d5 2w:exd5 2b:Qxd5,1w:e4,wsteczna,-3,0.02864,1.0,1.745
+1w:e4 2w:exd5 2b:Qxd5,1b:d5,wsteczna,-2,0.02864,1.0,4.711
+2w:exd5 2b:Qxd5,1b:d5,wsteczna,-2,0.02864,1.0,4.711
+2w:exd5 2b:Qxd5,1w:e4,wsteczna,-3,0.02864,1.0,1.745
+1w:e4 1b:d5 2b:Qxd5,2w:exd5,wsteczna,-1,0.02864,1.0,23.723
+2w:Bf4 3w:e3,1w:d4,wsteczna,-4,0.0285,1.0,3.811
+1b:d5 2w:Bf4,1w:d4,wsteczna,-2,0.02507,1.0,3.811
+1b:d5 2w:exd5 3w:Nc3,1w:e4,wsteczna,-4,0.02464,1.0,1.745
+2w:exd5 3w:Nc3,1b:d5,wsteczna,-3,0.02464,1.0,4.711

@@ -23,9 +23,9 @@
   "parquet_lokalnie": "data/parquet/probka/games",
   "parquet_hdfs": "/user/chess/spark/probka/games",
   "czasy": {
-    "parsowanie_i_czyszczenie_s": 8.8,
-    "zapis_parquet_lokalnie_s": 1.5,
-    "zapis_parquet_hdfs_s": 1.1,
-    "razem_s": 11.5
+    "parsowanie_i_czyszczenie_s": 9.1,
+    "zapis_parquet_lokalnie_s": 1.6,
+    "zapis_parquet_hdfs_s": 1.6,
+    "razem_s": 12.2
   }
 }

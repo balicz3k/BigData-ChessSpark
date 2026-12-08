@@ -1,0 +1,10 @@
+model,metryka,podzial_losowy,podzial_po_graczach
+lr,accuracy,0.543972,0.540201
+lr,log_loss,0.806484,0.798406
+lr,f1_makro,0.36584,0.359429
+rf,accuracy,0.545626,0.526382
+rf,log_loss,0.810116,0.804377
+rf,f1_makro,0.360342,0.343902
+gbt_bin,accuracy,0.550827,0.55402
+gbt_bin,log_loss,0.678633,0.677661
+gbt_bin,roc_auc,0.582339,0.575345

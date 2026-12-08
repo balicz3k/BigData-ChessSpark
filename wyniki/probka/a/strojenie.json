@@ -1,0 +1,76 @@
+{
+  "uczenie_partie": 16789,
+  "strojone": {
+    "lr": {
+      "metryka_cv": "logLoss",
+      "najlepsze": {
+        "regParam": 0.01,
+        "elasticNetParam": 0.5
+      },
+      "srednia": 0.806898,
+      "konfiguracje": 6,
+      "foldy": 3,
+      "czas_s": 39.7
+    },
+    "rf": {
+      "metryka_cv": "logLoss",
+      "najlepsze": {
+        "numTrees": 100,
+        "maxDepth": 16
+      },
+      "srednia": 0.810208,
+      "konfiguracje": 6,
+      "foldy": 3,
+      "czas_s": 55.7
+    },
+    "gbt_bin": {
+      "metryka_cv": "areaUnderROC",
+      "najlepsze": {
+        "maxIter": 30,
+        "maxDepth": 4
+      },
+      "srednia": 0.574242,
+      "konfiguracje": 4,
+      "foldy": 3,
+      "czas_s": 82.9
+    }
+  },
+  "pozostale": {
+    "lr_bin": {
+      "parametry": {
+        "maxIter": 100,
+        "regParam": 0.01,
+        "elasticNetParam": 0.5
+      },
+      "czas_s": 2.1
+    },
+    "rf_bin": {
+      "parametry": {
+        "numTrees": 100,
+        "maxDepth": 16
+      },
+      "czas_s": 5.9
+    },
+    "lr_wagi": {
+      "parametry": {
+        "maxIter": 100,
+        "regParam": 0.01,
+        "elasticNetParam": 0.5
+      },
+      "wagi_klas": {
+        "1": 9.0702,
+        "0": 0.6781,
+        "2": 0.7067
+      },
+      "czas_s": 2.5
+    },
+    "lr_tylko_elo": {
+      "parametry": {},
+      "czas_s": 0.7
+    },
+    "lr_tylko_elo_bin": {
+      "parametry": {},
+      "czas_s": 0.6
+    }
+  }
+}

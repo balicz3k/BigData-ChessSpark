@@ -1,0 +1,99 @@
+{
+  "problem_a": {
+    "lr": {
+      "metryki_teraz": {
+        "accuracy": 0.543972,
+        "log_loss": 0.806484
+      },
+      "max_roznica": 0.0
+    },
+    "lr_wagi": {
+      "metryki_teraz": {
+        "accuracy": 0.373759,
+        "log_loss": 1.06532
+      },
+      "max_roznica": 0.0
+    },
+    "rf": {
+      "metryki_teraz": {
+        "accuracy": 0.545626,
+        "log_loss": 0.810116
+      },
+      "max_roznica": 0.0
+    },
+    "lr_tylko_elo": {
+      "metryki_teraz": {
+        "accuracy": 0.54279,
+        "log_loss": 0.805317
+      },
+      "max_roznica": 0.0
+    },
+    "lr_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.553428,
+        "log_loss": 0.673804,
+        "roc_auc": 0.589817
+      },
+      "max_roznica": 0.0
+    },
+    "rf_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.548936,
+        "log_loss": 0.677739,
+        "roc_auc": 0.584912
+      },
+      "max_roznica": 5.000000000032756e-06
+    },
+    "gbt_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.550827,
+        "log_loss": 0.678633,
+        "roc_auc": 0.582339
+      },
+      "max_roznica": 0.0
+    },
+    "lr_tylko_elo_bin": {
+      "metryki_teraz": {
+        "accuracy": 0.556974,
+        "log_loss": 0.672427,
+        "roc_auc": 0.592986
+      },
+      "max_roznica": 0.0
+    }
+  },
+  "problem_b": {
+    "reguly_parquet": 1741,
+    "reguly_w_podsumowaniu": 1741,
+    "reguly_modelu_bez_pary_w_parquet": 0,
+    "top3_lift": [
+      {
+        "poprzednik": [
+          "1w:g3"
+        ],
+        "nastepnik": [
+          "2w:Bg2"
+        ],
+        "lift": 55.782
+      },
+      {
+        "poprzednik": [
+          "2w:Bg2"
+        ],
+        "nastepnik": [
+          "1w:g3"
+        ],
+        "lift": 55.782
+      },
+      {
+        "poprzednik": [
+          "1w:b3"
+        ],
+        "nastepnik": [
+          "2w:Bb2"
+        ],
+        "lift": 49.014
+      }
+    ]
+  },
+  "wszystko_zgodne": true
+}

@@ -1,0 +1,41 @@
+model,cecha,waznosc
+rf,elo_expected,0.21674
+rf,elo_diff,0.20988
+rf,elo_mean,0.04938
+rf,base_seconds,0.02829
+rf,event_kind_ohe_zwykla,0.02628
+rf,event_kind_ohe_arena,0.01922
+rf,increment,0.01902
+rf,eco_r_ohe_B40,0.00961
+rf,eco_r_ohe_A03,0.009
+rf,tempo_ohe_rapid,0.00736
+rf,tempo_ohe_bullet,0.00714
+rf,tempo_ohe_blitz,0.00708
+rf,eco_r_ohe_B12,0.00672
+rf,eco_r_ohe_inne,0.00528
+rf,opening_r_ohe_Owen Defense,0.00523
+rf,event_kind_ohe_swiss,0.00521
+rf,eco_r_ohe_C21,0.00517
+rf,eco_r_ohe_D04,0.00491
+rf,eco_group_ohe_A,0.00483
+rf,eco_r_ohe_C23,0.00473
+gbt_bin,elo_diff,0.23139
+gbt_bin,elo_mean,0.19774
+gbt_bin,elo_expected,0.0793
+gbt_bin,base_seconds,0.06654
+gbt_bin,increment,0.04633
+gbt_bin,tempo_ohe_blitz,0.01997
+gbt_bin,eco_r_ohe_A03,0.01966
+gbt_bin,black_titled,0.01776
+gbt_bin,opening_r_ohe_Bishop's Opening,0.01653
+gbt_bin,eco_r_ohe_B12,0.01581
+gbt_bin,eco_r_ohe_D04,0.01513
+gbt_bin,eco_r_ohe_B13,0.01492
+gbt_bin,eco_r_ohe_A07,0.01258
+gbt_bin,eco_r_ohe_A30,0.01077
+gbt_bin,eco_r_ohe_A02,0.00987
+gbt_bin,eco_r_ohe_C21,0.00871
+gbt_bin,eco_r_ohe_C44,0.0082
+gbt_bin,tempo_ohe_rapid,0.00765
+gbt_bin,opening_r_ohe_Saragossa Opening,0.00738
+gbt_bin,white_titled,0.00712

@@ -8,8 +8,10 @@ Dwa odrębne problemy analityczne:
 
 | Problem | Cel | Metody (`pyspark.ml`) | Ocena |
 |---|---|---|---|
-| A – klasyfikacja | wynik partii (wygrana białych / remis / wygrana czarnych) z danych znanych przed pierwszym ruchem | `LogisticRegression`, `RandomForestClassifier`, `GBTClassifier` (wariant binarny) | accuracy, F1, ROC AUC, macierz pomyłek; porównanie z klasą większościową i wzorem Elo |
-| B – Frequent Pattern Mining | częste zestawy pierwszych ruchów i reguły „debiut → wynik” | `FPGrowth` | support, confidence, lift dla kilku progów |
+| A – klasyfikacja | wynik partii (wygrana białych / remis / wygrana czarnych) z danych znanych przed pierwszym ruchem | `LogisticRegression` (też z `weightCol`), `RandomForestClassifier`, `GBTClassifier` (wariant binarny), `CrossValidator` | accuracy, F1 makro i ważone, log loss, czułość per klasa, macierz pomyłek, ROC AUC; porównanie z klasą większościową i wzorem Elo; kontrola na podziale po graczach |
+| B – Frequent Pattern Mining | częste zestawy pierwszych 8 półruchów (bez wyniku partii) i reguły między nimi | `FPGrowth` (4 pary progów), `PrefixSpan` dla porównania | support, confidence, lift; kategorie reguł; stabilność na dwóch połowach danych |
+
+Wyniki, interpretacja i ograniczenia: `sprawozdanie_latex/sprawozdanie.pdf`, prezentacja: `prezentacja/prezentacja.pdf`.
 
 ## Dane
 
@@ -33,25 +35,53 @@ PGN w HDFS (projekt 1) ─► Spark: rekord = cała partia ─► parser PGN ─
 
 Konfiguracja całego przebiegu (ścieżki, ziarno, frakcje, parametry) jest w `config.yaml`.
 
-## Uruchomienie (etap 1: dane i analiza statystyczna)
+## Uruchomienie
+
+Całość jednym poleceniem (log w `wyniki/logi/run_all_<tryb>.txt`):
 
 ```bash
-.venv/bin/python -m pytest -q              # testy (parser, czyszczenie, odczyt w Sparku)
-.venv/bin/python -m src.prepare            # PGN -> czyszczenie -> Parquet (lokalnie + kopia w HDFS)
-.venv/bin/python -m src.describe           # statystyki opisowe i rozkłady -> wyniki/full/eda/
-.venv/bin/python -m src.dependencies       # korelacje, chi-kwadrat, wynik vs różnica Elo -> wyniki/full/eda/
-.venv/bin/python -m src.eda_plots          # wykresy z plików CSV -> plots/full/
+./run_all.sh --probka      # próbka 50 MB, ok. 8 min
+./run_all.sh               # pełne 5,5 GB, ok. 45–60 min (głównie strojenie, ok. 20 min)
+./scripts/paczka_do_oddania.sh   # PDF-y + zip z kodem -> do_oddania/
 ```
 
-Każdy skrypt przyjmuje `--probka` (50 MB zamiast 5,5 GB, wyniki w `wyniki/probka/`).
-Reguły czyszczenia i kolumny pochodne: `docs/DANE.md`. Liczniki odrzuceń: `wyniki/full/czyszczenie.csv`.
+Lub krok po kroku (każdy skrypt przyjmuje `--probka`, wtedy wyniki idą do `wyniki/probka/`):
+
+```bash
+.venv/bin/python -m pytest -q              # testy jednostkowe
+.venv/bin/python -m src.prepare            # PGN z HDFS -> czyszczenie -> Parquet (lokalnie + kopia w HDFS)
+.venv/bin/python -m src.describe           # statystyki opisowe i rozkłady -> wyniki/full/eda/
+.venv/bin/python -m src.dependencies       # korelacje, chi-kwadrat, wynik vs różnica Elo
+.venv/bin/python -m src.eda_plots          # wykresy EDA -> plots/full/
+.venv/bin/python -m src.a_dataset          # A: etykiety, podział train/test i po graczach
+.venv/bin/python -m src.a_baselines        # A: klasa większościowa i wzór Elo
+.venv/bin/python -m src.a_train --krok bez_strojenia   # A: LR, RF, GBT z parametrami domyślnymi
+.venv/bin/python -m src.a_train --krok strojenie       # A: CrossValidator, zapis modeli do modele/full/
+.venv/bin/python -m src.a_train --krok gracze          # A: kontrola na podziale po graczach
+.venv/bin/python -m src.a_evaluate         # A: metryki na teście, macierze pomyłek, ważność cech
+.venv/bin/python -m src.b_fpm              # B: FPGrowth, reguły, stabilność, PrefixSpan
+.venv/bin/python -m src.mongo_store        # metryki i reguły do MongoDB (p2_metrics, p2_rules)
+.venv/bin/python -m src.evaluate_saved     # ponowne wczytanie modeli i reguł, porównanie metryk
+.venv/bin/python -m src.ab_plots           # wykresy A i B
+.venv/bin/python sprawozdanie_latex/generuj.py   # makra z liczbami do sprawozdania i prezentacji
+```
+
+Reguły czyszczenia, kolumny pochodne i pobranie danych: `docs/DANE.md`.
 
 | Lokalizacja | Format | Zawartość |
 |---|---|---|
 | HDFS `/user/chess/raw/lichess_2026-09/` | PGN | surowe dane (z projektu 1) |
 | `data/parquet/full/games/tempo=…/` | Parquet | czyste partie, partycje po tempie (poza gitem) |
 | HDFS `/user/chess/spark/full/games/` | Parquet | kopia tego samego zbioru |
-| `wyniki/full/` | JSON, CSV | liczniki, statystyki, metryki (w gicie) |
+| `data/problem_a/full/` | Parquet | train, test, podział po graczach (poza gitem) |
+| `data/problem_b/full/` | Parquet | zbiory częste, reguły, model FPGrowth (poza gitem) |
+| `modele/full/` | PipelineModel | zapisane modele problemu A (poza gitem) |
+| `wyniki/full/` | JSON, CSV | liczniki, statystyki, metryki, reguły (w gicie) |
+| `plots/full/` | PNG | wykresy (w gicie) |
+| MongoDB `chess.p2_metrics`, `chess.p2_rules` | dokumenty | metryki i reguły; zapis idempotentny |
+
+**MongoDB.** `src/mongo_store.py` używa modułu `mongo_io.py` i pliku `.env` z projektu 1
+(`../ChessAnalyzer`), więc w tym repozytorium nie ma żadnych haseł ani certyfikatów.
 
 ## Środowisko
 

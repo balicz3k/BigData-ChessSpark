@@ -10,7 +10,7 @@
         "regParam": 0.0,
         "elasticNetParam": 0.0
       },
-      "czas_uczenia_s": 8.5,
+      "czas_uczenia_s": 8.6,
       "n": 3303,
       "accuracy": 0.527702,
       "f1_wazone": 0.517785,
@@ -33,7 +33,7 @@
         "numTrees": 50,
         "maxDepth": 8
       },
-      "czas_uczenia_s": 2.4,
+      "czas_uczenia_s": 2.3,
       "n": 3303,
       "accuracy": 0.529821,
       "f1_wazone": 0.490991,
@@ -59,8 +59,8 @@
       },
       "czas_uczenia_s": 4.4,
       "n": 3303,
-      "roc_auc": 0.567473,
-      "pr_auc": 0.559598,
+      "roc_auc": 0.567481,
+      "pr_auc": 0.559592,
       "accuracy": 0.547987,
       "log_loss": 0.687205
     },
@@ -85,7 +85,7 @@
         "maxIter": 30,
         "maxDepth": 5
       },
-      "czas_uczenia_s": 6.7,
+      "czas_uczenia_s": 6.8,
       "n": 3303,
       "roc_auc": 0.569307,
       "pr_auc": 0.557652,

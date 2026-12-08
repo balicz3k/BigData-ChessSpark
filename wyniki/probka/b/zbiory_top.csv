@@ -1,0 +1,21 @@
+zbior,liczba,support
+1w:e4 1b:e5 2w:Nf3 2b:Nc6,1677,0.07978
+1w:e4 1b:e5 2w:Nf3 3w:Bc4,1001,0.04762
+1w:e4 1b:e5 2b:Nc6 3w:Bc4,781,0.03716
+1w:e4 2w:Nf3 2b:Nc6 3w:Bc4,765,0.0364
+1w:e4 1b:e5 2b:Nc6 3b:Nf6,697,0.03316
+1b:e5 2w:Nf3 2b:Nc6 3w:Bc4,692,0.03292
+1w:e4 1b:e5 2w:Nf3 2b:Nc6 3w:Bc4,692,0.03292
+1w:e4 2w:Nf3 3w:d4 4w:Nxd4,604,0.02874
+1w:e4 1b:d5 2w:exd5 2b:Qxd5,602,0.02864
+1w:e4 1b:e5 2w:Nf3 3b:Nf6,582,0.02769
+1w:e4 2w:Nf3 2b:Nc6 3w:d4,534,0.02541
+1w:e4 1b:e5 2w:Nf3 3w:d4,523,0.02488
+1w:e4 2w:Nf3 2b:Nc6 3b:Nf6,520,0.02474
+1w:e4 1b:d5 2w:exd5 3w:Nc3,518,0.02464
+1b:e5 2w:Nf3 2b:Nc6 3b:Nf6,505,0.02403
+1w:e4 1b:e5 2w:Nf3 2b:Nc6 3b:Nf6,502,0.02388
+1w:e4 1b:c5 3w:d4 3b:cxd4,471,0.02241
+1w:e4 1b:c5 2w:Nf3 3w:d4,458,0.02179
+1b:c6 2b:d5 3w:exd5 3b:cxd5,451,0.02146
+1w:e4 1b:c6 2b:d5 3b:cxd5,447,0.02127

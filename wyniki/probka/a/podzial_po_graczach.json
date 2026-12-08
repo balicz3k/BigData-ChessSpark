@@ -1,0 +1,45 @@
+{
+  "train_partie": 13504,
+  "test_partie": 796,
+  "modele": {
+    "lr": {
+      "n": 796,
+      "accuracy": 0.540201,
+      "f1_wazone": 0.521685,
+      "log_loss": 0.798406,
+      "precyzja_biale": 0.533981,
+      "czulosc_biale": 0.699746,
+      "f1_biale": 0.605727,
+      "precyzja_remis": 0.0,
+      "czulosc_remis": 0.0,
+      "f1_remis": 0.0,
+      "precyzja_czarne": 0.551601,
+      "czulosc_czarne": 0.413333,
+      "f1_czarne": 0.472561,
+      "f1_makro": 0.359429
+    },
+    "rf": {
+      "n": 796,
+      "accuracy": 0.526382,
+      "f1_wazone": 0.499859,
+      "log_loss": 0.804377,
+      "precyzja_biale": 0.522604,
+      "czulosc_biale": 0.735369,
+      "f1_biale": 0.610994,
+      "precyzja_remis": 0.0,
+      "czulosc_remis": 0.0,
+      "f1_remis": 0.0,
+      "precyzja_czarne": 0.534979,
+      "czulosc_czarne": 0.346667,
+      "f1_czarne": 0.420712,
+      "f1_makro": 0.343902
+    },
+    "gbt_bin": {
+      "n": 796,
+      "roc_auc": 0.575345,
+      "pr_auc": 0.573994,
+      "accuracy": 0.55402,
+      "log_loss": 0.677661
+    }
+  }
+}

@@ -1,0 +1,96 @@
+
+=== [22:25:41] 0. Środowisko ===
+Python 3.12.16
+partie-hadoop: healthy
+partie-mongo: healthy
+
+=== [22:25:41] 1. Testy ===
+..............................                                           [100%]
+30 passed in 16.44s
+
+=== [22:25:57] 2. PGN z HDFS -> czyszczenie -> Parquet (lokalnie i w HDFS) ===
+       wszystkie:      21248  (100.0%)
+         brak_id:          0  (0.0%)
+        duplikat:          0  (0.0%)
+           wynik:          2  (0.009%)
+        elo_brak:          0  (0.0%)
+      elo_zakres:          0  (0.0%)
+      tempo_brak:         13  (0.061%)
+    tempo_zerowe:          0  (0.0%)
+             bot:        128  (0.602%)
+  za_malo_ruchow:         86  (0.405%)
+        eco_brak:          0  (0.0%)
+          czyste:      21019  (98.922%)
+Czasy: {'parsowanie_i_czyszczenie_s': 9.1, 'zapis_parquet_lokalnie_s': 1.6, 'zapis_parquet_hdfs_s': 1.6, 'razem_s': 12.2}. Wyniki: /home/balicz3k/Documents/master-studies/BigData/ChessSpark/wyniki/probka
+
+=== [22:26:12] 3. Statystyki, korelacje, wykresy EDA ===
+Partie: 21019. Wyniki w /home/balicz3k/Documents/master-studies/BigData/ChessSpark/wyniki/probka/eda
+Wyniki w /home/balicz3k/Documents/master-studies/BigData/ChessSpark/wyniki/probka/eda
+Wykresy w /home/balicz3k/Documents/master-studies/BigData/ChessSpark/plots/probka:
+  rozklad_elo.png
+  roznica_elo.png
+  wyniki_wg_tempa.png
+  wynik_vs_roznica_elo.png
+  remisy_vs_elo.png
+  korelacje.png
+
+=== [22:26:34] 4. Problem A: podział danych i punkty odniesienia ===
+{'seed': 42, 'partie_wszystkie': 21019, 'test_frakcja': 0.2, 'test_partie': 4230, 'czesc_uczaca_partie': 16789, 'train_frakcja_czesci_uczacej': 1.0, 'train_partie': 16789, 'train_klasy': {'biale': 8253, 'remis': 617, 'czarne': 7919}, 'test_gracze_rozni': 6955, 'test_gracze_obecni_w_czesci_uczacej': 4274, 'test_partie_ze_znanym_graczem': 3480, 'podzial_po_graczach': {'kubelki': 5, 'czesc_uczaca_partie': 13504, 'train_frakcja': 1.0, 'train_partie': 13504, 'test_partie': 796, 'partie_mieszane_odrzucone': 6719, 'gracze_wspolni_train_test': 0}}
+wiekszosciowa 0.508747 0.5
+wzor_elo 0.543735 0.592986
+
+=== [22:27:05] 5. Problem A: modele bez strojenia, strojenie (CrossValidator), kontrola podziału po graczach ===
+lr 3_klasy 0.527702 None
+rf 3_klasy 0.529821 None
+lr binarnie 0.547987 0.567481
+rf binarnie 0.541932 0.570705
+gbt binarnie 0.547381 0.569307
+lr {'metryka_cv': 'logLoss', 'najlepsze': {'regParam': 0.01, 'elasticNetParam': 0.5}, 'srednia': 0.806898, 'konfiguracje': 6, 'foldy': 3, 'czas_s': 39.7}
+rf {'metryka_cv': 'logLoss', 'najlepsze': {'numTrees': 100, 'maxDepth': 16}, 'srednia': 0.810208, 'konfiguracje': 6, 'foldy': 3, 'czas_s': 55.7}
+gbt_bin {'metryka_cv': 'areaUnderROC', 'najlepsze': {'maxIter': 30, 'maxDepth': 4}, 'srednia': 0.574242, 'konfiguracje': 4, 'foldy': 3, 'czas_s': 82.9}
+lr {'n': 796, 'accuracy': 0.540201, 'f1_wazone': 0.521685, 'log_loss': 0.798406, 'precyzja_biale': 0.533981, 'czulosc_biale': 0.699746, 'f1_biale': 0.605727, 'precyzja_remis': 0.0, 'czulosc_remis': 0.0, 'f1_remis': 0.0, 'precyzja_czarne': 0.551601, 'czulosc_czarne': 0.413333, 'f1_czarne': 0.472561, 'f1_makro': 0.359429}
+rf {'n': 796, 'accuracy': 0.526382, 'f1_wazone': 0.499859, 'log_loss': 0.804377, 'precyzja_biale': 0.522604, 'czulosc_biale': 0.735369, 'f1_biale': 0.610994, 'precyzja_remis': 0.0, 'czulosc_remis': 0.0, 'f1_remis': 0.0, 'precyzja_czarne': 0.534979, 'czulosc_czarne': 0.346667, 'f1_czarne': 0.420712, 'f1_makro': 0.343902}
+gbt_bin {'n': 796, 'roc_auc': 0.575345, 'pr_auc': 0.573994, 'accuracy': 0.55402, 'log_loss': 0.677661}
+
+=== [22:31:32] 6. Problem A: ocena na zbiorze testowym ===
+lr {'model': 'lr', 'opis': 'regresja logistyczna', 'wariant': '3_klasy', 'accuracy': 0.543972, 'f1_makro': 0.36584, 'f1_wazone': 0.530605, 'log_loss': 0.806484, 'czulosc_remis': 0.0, 'roc_auc': None, 'pr_auc': None}
+lr_wagi {'model': 'lr_wagi', 'opis': 'regresja logistyczna z wagami klas', 'wariant': '3_klasy', 'accuracy': 0.373759, 'f1_makro': 0.320664, 'f1_wazone': 0.429134, 'log_loss': 1.06532, 'czulosc_remis': 0.378882, 'roc_auc': None, 'pr_auc': None}
+rf {'model': 'rf', 'opis': 'las losowy', 'wariant': '3_klasy', 'accuracy': 0.545626, 'f1_makro': 0.360342, 'f1_wazone': 0.524478, 'log_loss': 0.810116, 'czulosc_remis': 0.0, 'roc_auc': None, 'pr_auc': None}
+lr_tylko_elo {'model': 'lr_tylko_elo', 'opis': 'regresja logistyczna, tylko różnica Elo', 'wariant': '3_klasy', 'accuracy': 0.54279, 'f1_makro': 0.364734, 'f1_wazone': 0.52913, 'log_loss': 0.805317, 'czulosc_remis': 0.0, 'roc_auc': None, 'pr_auc': None}
+lr_bin {'model': 'lr_bin', 'opis': 'regresja logistyczna', 'wariant': 'binarnie', 'accuracy': 0.553428, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.673804, 'czulosc_remis': None, 'roc_auc': 0.589817, 'pr_auc': 0.599131}
+rf_bin {'model': 'rf_bin', 'opis': 'las losowy', 'wariant': 'binarnie', 'accuracy': 0.548936, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.677739, 'czulosc_remis': None, 'roc_auc': 0.584907, 'pr_auc': 0.592988}
+gbt_bin {'model': 'gbt_bin', 'opis': 'gradient boosting (GBT)', 'wariant': 'binarnie', 'accuracy': 0.550827, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.678633, 'czulosc_remis': None, 'roc_auc': 0.582339, 'pr_auc': 0.592671}
+lr_tylko_elo_bin {'model': 'lr_tylko_elo_bin', 'opis': 'regresja logistyczna, tylko różnica Elo', 'wariant': 'binarnie', 'accuracy': 0.556974, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.672427, 'czulosc_remis': None, 'roc_auc': 0.592986, 'pr_auc': 0.601724}
+
+=== [22:32:25] 7. Problem B: FPGrowth, reguły, PrefixSpan ===
+{'minSupport': 0.05, 'minConfidence': 0.5, 'zbiory_czeste': 72, 'reguly': 48, 'najdluzszy_zbior': 4, 'czas_s': 2.0}
+{'minSupport': 0.02, 'minConfidence': 0.5, 'zbiory_czeste': 382, 'reguly': 350, 'najdluzszy_zbior': 5, 'czas_s': 1.0}
+{'minSupport': 0.01, 'minConfidence': 0.3, 'zbiory_czeste': 1139, 'reguly': 1741, 'najdluzszy_zbior': 6, 'czas_s': 1.2}
+{'minSupport': 0.005, 'minConfidence': 0.3, 'zbiory_czeste': 3237, 'reguly': 6172, 'najdluzszy_zbior': 7, 'czas_s': 1.5}
+{'minSupport': 0.01, 'minConfidence': 0.3, 'zbiory_czeste': 1139, 'reguly': 1741, 'najdluzszy_zbior': 6, 'czas_s': 1.1} {'odbicie': {'reguly': 46, 'srednia_confidence': 0.7749, 'srednia_lift': 27.28}, 'wsteczna': {'reguly': 1484, 'srednia_confidence': 0.7601, 'srednia_lift': 4.66}, 'do_przodu': {'reguly': 211, 'srednia_confidence': 0.5198, 'srednia_lift': 11.781}} {'reguly_polowa_1': 1713, 'reguly_polowa_2': 1785, 'wspolne': 1545, 'korelacja_lift': 0.99655, 'sr_roznica_confidence': 0.02131, 'max_roznica_confidence': 0.13157}
+
+=== [22:32:43] 8. MongoDB (p2_metrics, p2_rules), zapis dwa razy bez dublowania ===
+zapis 1: {'p2_metrics': 76, 'p2_rules': 1741}
+zapis 2: {'p2_metrics': 76, 'p2_rules': 1741}
+
+=== [22:32:48] 9. Ponowne wczytanie zapisanych modeli i reguł ===
+                lr: max różnica metryk = 0.00e+00
+           lr_wagi: max różnica metryk = 0.00e+00
+                rf: max różnica metryk = 0.00e+00
+      lr_tylko_elo: max różnica metryk = 0.00e+00
+            lr_bin: max różnica metryk = 0.00e+00
+            rf_bin: max różnica metryk = 5.00e-06
+           gbt_bin: max różnica metryk = 0.00e+00
+  lr_tylko_elo_bin: max różnica metryk = 0.00e+00
+Reguły: 1741 (oczekiwano 1741), bez pary: 0. Zgodne: True
+
+=== [22:33:15] 10. Wykresy A i B ===
+Wykresy w /home/balicz3k/Documents/master-studies/BigData/ChessSpark/plots/probka:
+  a_porownanie_3_klasy.png
+  a_roc_auc_wg_tempa.png
+  a_macierze_pomylek.png
+  a_waznosc_cech.png
+  b_progi.png
+  b_poczatki_wg_elo.png
+
+Gotowe w 7 min 35 s. Log: wyniki/logi/run_all_probka.txt

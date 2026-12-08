@@ -1,0 +1,17 @@
+model,metryka_cv,parametry,srednia,odch_std
+lr,logLoss,"regParam=0.0001, elasticNetParam=0.0",0.83723,0.005143
+lr,logLoss,"regParam=0.0001, elasticNetParam=0.5",0.82798,0.005104
+lr,logLoss,"regParam=0.001, elasticNetParam=0.0",0.826348,0.004687
+lr,logLoss,"regParam=0.001, elasticNetParam=0.5",0.816976,0.003702
+lr,logLoss,"regParam=0.01, elasticNetParam=0.0",0.818821,0.00379
+lr,logLoss,"regParam=0.01, elasticNetParam=0.5",0.806898,0.002566
+rf,logLoss,"numTrees=50, maxDepth=8",0.814344,0.002069
+rf,logLoss,"numTrees=50, maxDepth=12",0.812174,0.002194
+rf,logLoss,"numTrees=50, maxDepth=16",0.810879,0.002273
+rf,logLoss,"numTrees=100, maxDepth=8",0.814361,0.001865
+rf,logLoss,"numTrees=100, maxDepth=12",0.811459,0.002214
+rf,logLoss,"numTrees=100, maxDepth=16",0.810208,0.002348
+gbt_bin,areaUnderROC,"maxIter=30, maxDepth=4",0.574242,0.005601
+gbt_bin,areaUnderROC,"maxIter=30, maxDepth=6",0.569101,0.005022
+gbt_bin,areaUnderROC,"maxIter=60, maxDepth=4",0.572922,0.007279
+gbt_bin,areaUnderROC,"maxIter=60, maxDepth=6",0.563545,0.004563

@@ -39,3 +39,6 @@ __pycache__/
 *.nav
 *.snm
 *.vrb
+
+# paczka do oddania (generowana przez scripts/paczka_do_oddania.sh)
+do_oddania/

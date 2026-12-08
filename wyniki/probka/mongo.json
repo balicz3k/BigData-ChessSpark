@@ -1,0 +1,28 @@
+{
+  "baza": "chess",
+  "dokumenty_po_zapisie_1": {
+    "p2_metrics": 76,
+    "p2_rules": 1741
+  },
+  "dokumenty_po_zapisie_2": {
+    "p2_metrics": 76,
+    "p2_rules": 1741
+  },
+  "zapytanie_top3_do_przodu": [
+    {
+      "poprzednik": "1w:g3",
+      "nastepnik": "2w:Bg2",
+      "lift": 55.782
+    },
+    {
+      "poprzednik": "1w:b3",
+      "nastepnik": "2w:Bb2",
+      "lift": 49.014
+    },
+    {
+      "nastepnik": "2b:Bb7",
+      "poprzednik": "1w:e4 1b:b6",
+      "lift": 47.033
+    }
+  ]
+}

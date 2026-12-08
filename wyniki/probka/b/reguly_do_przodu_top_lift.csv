@@ -1,0 +1,21 @@
+poprzednik,nastepnik,kategoria,odstep,support,confidence,lift
+1w:g3,2w:Bg2,do_przodu,2,0.01375,0.8811,55.782
+1w:b3,2w:Bb2,do_przodu,2,0.01475,0.9118,49.014
+1w:e4 1b:b6,2b:Bb7,do_przodu,2,0.01028,0.8816,47.033
+2w:g3,3w:Bg2,do_przodu,2,0.01656,0.8426,46.979
+1b:b6,2b:Bb7,do_przodu,2,0.01827,0.8649,46.139
+3w:g3,4w:Bg2,do_przodu,2,0.01879,0.8144,39.263
+1b:e5 2w:Nf3 2b:Nc6 3w:d4,3b:exd4,do_przodu,1,0.01118,0.71,35.113
+1w:e4 1b:e5 2b:Nc6 3w:d4,3b:exd4,do_przodu,1,0.01137,0.7092,35.074
+1w:e4 1b:e5 2w:Nf3 2b:Nc6 3w:d4,3b:exd4,do_przodu,1,0.01113,0.7091,35.069
+1b:e5 2b:Nc6 3w:d4,3b:exd4,do_przodu,1,0.01151,0.7055,34.893
+1b:d5 2b:Qxd5,3b:Qd8,do_przodu,2,0.01161,0.3873,32.694
+2b:Qxd5,3b:Qd8,do_przodu,2,0.01161,0.3873,32.694
+1w:e4 2b:Qxd5,3b:Qd8,do_przodu,2,0.01089,0.3804,32.111
+1b:d5 2w:exd5 2b:Qxd5,3b:Qd8,do_przodu,2,0.01089,0.3804,32.111
+1w:e4 2w:exd5 2b:Qxd5,3b:Qd8,do_przodu,2,0.01089,0.3804,32.111
+2w:exd5 2b:Qxd5,3b:Qd8,do_przodu,2,0.01089,0.3804,32.111
+1w:e4 1b:d5 2b:Qxd5,3b:Qd8,do_przodu,2,0.01089,0.3804,32.111
+1w:e4 1b:d5 2w:exd5 2b:Qxd5,3b:Qd8,do_przodu,2,0.01089,0.3804,32.111
+1b:c5 2b:Nc6 3w:d4,3b:cxd4,do_przodu,1,0.01028,0.9076,30.768
+1w:e4 1b:c5 2b:Nc6 3w:d4,3b:cxd4,do_przodu,1,0.01009,0.906,30.714
