@@ -1,0 +1,344 @@
+{
+  "udzialy_klas_train": [
+    0.4915718625290369,
+    0.03675025314193817,
+    0.47167788432902497
+  ],
+  "wiekszosciowa": {
+    "3_klasy": {
+      "wszystkie": {
+        "n": 4230,
+        "accuracy": 0.508747,
+        "f1_wazone": 0.343097,
+        "log_loss": 0.82758,
+        "precyzja_biale": 0.508747,
+        "czulosc_biale": 1.0,
+        "f1_biale": 0.674397,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.0,
+        "czulosc_czarne": 0.0,
+        "f1_czarne": 0.0,
+        "f1_makro": 0.224799
+      },
+      "ultrabullet": {
+        "n": 27,
+        "accuracy": 0.592593,
+        "f1_wazone": 0.440999,
+        "log_loss": 0.726978,
+        "precyzja_biale": 0.592593,
+        "czulosc_biale": 1.0,
+        "f1_biale": 0.744186,
+        "precyzja_remis": null,
+        "czulosc_remis": null,
+        "f1_remis": null,
+        "precyzja_czarne": 0.0,
+        "czulosc_czarne": 0.0,
+        "f1_czarne": 0.0,
+        "f1_makro": 0.372093
+      },
+      "bullet": {
+        "n": 1539,
+        "accuracy": 0.512021,
+        "f1_wazone": 0.346775,
+        "log_loss": 0.794981,
+        "precyzja_biale": 0.512021,
+        "czulosc_biale": 1.0,
+        "f1_biale": 0.677267,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.0,
+        "czulosc_czarne": 0.0,
+        "f1_czarne": 0.0,
+        "f1_makro": 0.225756
+      },
+      "blitz": {
+        "n": 1973,
+        "accuracy": 0.51039,
+        "f1_wazone": 0.344942,
+        "log_loss": 0.844205,
+        "precyzja_biale": 0.51039,
+        "czulosc_biale": 1.0,
+        "f1_biale": 0.675839,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.0,
+        "czulosc_czarne": 0.0,
+        "f1_czarne": 0.0,
+        "f1_makro": 0.22528
+      },
+      "rapid": {
+        "n": 662,
+        "accuracy": 0.490937,
+        "f1_wazone": 0.323312,
+        "log_loss": 0.8584,
+        "precyzja_biale": 0.490937,
+        "czulosc_biale": 1.0,
+        "f1_biale": 0.658561,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.0,
+        "czulosc_czarne": 0.0,
+        "f1_czarne": 0.0,
+        "f1_makro": 0.21952
+      },
+      "classical": {
+        "n": 29,
+        "accuracy": 0.551724,
+        "f1_wazone": 0.392337,
+        "log_loss": 0.816671,
+        "precyzja_biale": 0.551724,
+        "czulosc_biale": 1.0,
+        "f1_biale": 0.711111,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.0,
+        "czulosc_czarne": 0.0,
+        "f1_czarne": 0.0,
+        "f1_makro": 0.237037
+      }
+    },
+    "binarnie": {
+      "wszystkie": {
+        "n": 4230,
+        "roc_auc": 0.5,
+        "pr_auc": 0.508747,
+        "accuracy": 0.491253,
+        "log_loss": 0.693584
+      },
+      "ultrabullet": {
+        "n": 27,
+        "roc_auc": 0.5,
+        "pr_auc": 0.592593,
+        "accuracy": 0.407407,
+        "log_loss": 0.696411
+      },
+      "bullet": {
+        "n": 1539,
+        "roc_auc": 0.5,
+        "pr_auc": 0.512021,
+        "accuracy": 0.487979,
+        "log_loss": 0.693695
+      },
+      "blitz": {
+        "n": 1973,
+        "roc_auc": 0.5,
+        "pr_auc": 0.51039,
+        "accuracy": 0.48961,
+        "log_loss": 0.69364
+      },
+      "rapid": {
+        "n": 662,
+        "roc_auc": 0.5,
+        "pr_auc": 0.490937,
+        "accuracy": 0.509063,
+        "log_loss": 0.692984
+      },
+      "classical": {
+        "n": 29,
+        "roc_auc": 0.5,
+        "pr_auc": 0.551724,
+        "accuracy": 0.448276,
+        "log_loss": 0.695033
+      }
+    },
+    "macierz_pomylek": [
+      {
+        "prawda": 0,
+        "predykcja": 0,
+        "n": 2152
+      },
+      {
+        "prawda": 1,
+        "predykcja": 0,
+        "n": 161
+      },
+      {
+        "prawda": 2,
+        "predykcja": 0,
+        "n": 1917
+      }
+    ]
+  },
+  "wzor_elo": {
+    "3_klasy": {
+      "wszystkie": {
+        "n": 4230,
+        "accuracy": 0.543735,
+        "f1_wazone": 0.533472,
+        "log_loss": 0.809376,
+        "precyzja_biale": 0.571223,
+        "czulosc_biale": 0.553439,
+        "f1_biale": 0.56219,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.517016,
+        "czulosc_czarne": 0.578508,
+        "f1_czarne": 0.546036,
+        "f1_makro": 0.369409
+      },
+      "ultrabullet": {
+        "n": 27,
+        "accuracy": 0.666667,
+        "f1_wazone": 0.668537,
+        "log_loss": 0.633666,
+        "precyzja_biale": 0.733333,
+        "czulosc_biale": 0.6875,
+        "f1_biale": 0.709677,
+        "precyzja_remis": null,
+        "czulosc_remis": null,
+        "f1_remis": null,
+        "precyzja_czarne": 0.583333,
+        "czulosc_czarne": 0.636364,
+        "f1_czarne": 0.608696,
+        "f1_makro": 0.659187
+      },
+      "bullet": {
+        "n": 1539,
+        "accuracy": 0.54386,
+        "f1_wazone": 0.537001,
+        "log_loss": 0.773327,
+        "precyzja_biale": 0.567065,
+        "czulosc_biale": 0.541878,
+        "f1_biale": 0.554186,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.521628,
+        "czulosc_czarne": 0.575843,
+        "f1_czarne": 0.547397,
+        "f1_makro": 0.367194
+      },
+      "blitz": {
+        "n": 1973,
+        "accuracy": 0.546883,
+        "f1_wazone": 0.534836,
+        "log_loss": 0.826535,
+        "precyzja_biale": 0.576884,
+        "czulosc_biale": 0.57001,
+        "f1_biale": 0.573427,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.51636,
+        "czulosc_czarne": 0.575171,
+        "f1_czarne": 0.544181,
+        "f1_makro": 0.372536
+      },
+      "rapid": {
+        "n": 662,
+        "accuracy": 0.530211,
+        "f1_wazone": 0.516529,
+        "log_loss": 0.849949,
+        "precyzja_biale": 0.553055,
+        "czulosc_biale": 0.529231,
+        "f1_biale": 0.540881,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.509972,
+        "czulosc_czarne": 0.588816,
+        "f1_czarne": 0.546565,
+        "f1_makro": 0.362482
+      },
+      "classical": {
+        "n": 29,
+        "accuracy": 0.517241,
+        "f1_wazone": 0.506769,
+        "log_loss": 0.792472,
+        "precyzja_biale": 0.636364,
+        "czulosc_biale": 0.4375,
+        "f1_biale": 0.518519,
+        "precyzja_remis": 0.0,
+        "czulosc_remis": 0.0,
+        "f1_remis": 0.0,
+        "precyzja_czarne": 0.444444,
+        "czulosc_czarne": 0.666667,
+        "f1_czarne": 0.533333,
+        "f1_makro": 0.350617
+      }
+    },
+    "binarnie": {
+      "wszystkie": {
+        "n": 4230,
+        "roc_auc": 0.592986,
+        "pr_auc": 0.601724,
+        "accuracy": 0.562175,
+        "log_loss": 0.674996
+      },
+      "ultrabullet": {
+        "n": 27,
+        "roc_auc": 0.735795,
+        "pr_auc": 0.77541,
+        "accuracy": 0.62963,
+        "log_loss": 0.596223
+      },
+      "bullet": {
+        "n": 1539,
+        "roc_auc": 0.595425,
+        "pr_auc": 0.605766,
+        "accuracy": 0.552956,
+        "log_loss": 0.670756
+      },
+      "blitz": {
+        "n": 1973,
+        "roc_auc": 0.59036,
+        "pr_auc": 0.607335,
+        "accuracy": 0.567663,
+        "log_loss": 0.676695
+      },
+      "rapid": {
+        "n": 662,
+        "roc_auc": 0.588354,
+        "pr_auc": 0.56312,
+        "accuracy": 0.564955,
+        "log_loss": 0.68417
+      },
+      "classical": {
+        "n": 29,
+        "roc_auc": 0.620192,
+        "pr_auc": 0.676819,
+        "accuracy": 0.551724,
+        "log_loss": 0.648386
+      }
+    },
+    "macierz_pomylek": [
+      {
+        "prawda": 0,
+        "predykcja": 0,
+        "n": 1191
+      },
+      {
+        "prawda": 0,
+        "predykcja": 2,
+        "n": 961
+      },
+      {
+        "prawda": 1,
+        "predykcja": 0,
+        "n": 86
+      },
+      {
+        "prawda": 1,
+        "predykcja": 2,
+        "n": 75
+      },
+      {
+        "prawda": 2,
+        "predykcja": 0,
+        "n": 808
+      },
+      {
+        "prawda": 2,
+        "predykcja": 2,
+        "n": 1109
+      }
+    ]
+  }
+}

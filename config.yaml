@@ -33,6 +33,9 @@ storage:
   parquet_hdfs: /user/chess/spark/{tryb}/games    # kopia w HDFS kontenera; puste = bez kopii
   results: wyniki/{tryb}       # małe wyniki: JSON i CSV (w gicie)
   plots: plots/{tryb}          # wykresy PNG (w gicie)
+  problem_a: data/problem_a/{tryb}   # podział train/test (Parquet, poza gitem)
+  models: modele/{tryb}              # zapisane modele PipelineModel (poza gitem)
+  problem_b: data/problem_b/{tryb}   # zbiory częste i reguły (Parquet, poza gitem)
 
 eda:
   elo_bin: 100                 # szerokość przedziału histogramu Elo
@@ -40,3 +43,32 @@ eda:
   elo_diff_clip: 800           # różnice powyżej ±800 trafiają do skrajnych przedziałów
   chi2_elo_diff_bin: 100       # przedziały różnicy Elo jako kategoria w teście chi-kwadrat
   draw_elo_bin: 200            # przedziały średniego Elo do odsetka remisów
+
+problem_a:
+  test_fraction: 0.2           # odłożone na samym początku, losowo z ziarnem `seed`
+  train_size: 400000           # ile partii z części uczącej bierzemy do uczenia (losowa frakcja)
+  validation_fraction: 0.2     # walidacja do porównania modeli bez strojenia (wewnątrz train)
+  rare_min_share: 0.001        # kody ECO i rodziny debiutów rzadsze w train niż 0,1% -> "inne"
+  cv_folds: 3
+  cv_parallelism: 4
+  player_split_buckets: 5      # kontrola: test = obaj gracze w kubełku 0 hasha nicku
+  # Parametry modeli bez strojenia (punkt wyjścia) i siatki do CrossValidator.
+  defaults:
+    lr: {maxIter: 100, regParam: 0.0, elasticNetParam: 0.0}
+    rf: {numTrees: 50, maxDepth: 8}
+    gbt: {maxIter: 30, maxDepth: 5}
+  grids:
+    lr: {regParam: [0.0001, 0.001, 0.01], elasticNetParam: [0.0, 0.5]}
+    rf: {numTrees: [50, 100], maxDepth: [8, 12, 16]}
+    gbt: {maxIter: [30, 60], maxDepth: [4, 6]}
+
+problem_b:
+  n_plies: 8                   # transakcja = pierwsze 8 półruchów partii
+  main: {minSupport: 0.01, minConfidence: 0.3}   # ustawienie główne (zapis i reguły)
+  settings:                    # porównanie kilku progów
+    - {minSupport: 0.05, minConfidence: 0.5}
+    - {minSupport: 0.02, minConfidence: 0.5}
+    - {minSupport: 0.01, minConfidence: 0.3}
+    - {minSupport: 0.005, minConfidence: 0.3}
+  top_rules: 20
+  prefixspan: {fraction: 0.1, minSupport: 0.02, maxPatternLength: 6}

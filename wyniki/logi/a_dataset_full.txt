@@ -1,0 +1,3 @@
+{'seed': 42, 'partie_wszystkie': 2341453, 'test_frakcja': 0.2, 'test_partie': 468833, 'czesc_uczaca_partie': 1872620, 'train_frakcja_czesci_uczacej': 0.213604, 'train_partie': 400160, 'train_klasy': {'biale': 199602, 'remis': 14857, 'czarne': 185701}, 'test_gracze_rozni': 354154, 'test_gracze_obecni_w_czesci_uczacej': 326577, 'test_partie_ze_znanym_graczem': 467626, 'podzial_po_graczach': {'kubelki': 5, 'czesc_uczaca_partie': 1501067, 'train_frakcja': 0.266477, 'train_partie': 399918, 'test_partie': 92511, 'partie_mieszane_odrzucone': 747875, 'gracze_wspolni_train_test': 0}}
+wiekszosciowa 0.498448 0.5
+wzor_elo 0.531656 0.579019
