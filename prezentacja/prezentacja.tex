@@ -1,0 +1,194 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{navy}{RGB}{20,40,120}
+\definecolor{hdfs}{RGB}{230,140,40}
+\definecolor{baza}{RGB}{60,140,90}
+\setbeamercolor{frametitle}{bg=navy}
+\setbeamercolor{progress bar}{fg=hdfs}
+\newcommand{\kod}[1]{\texttt{#1}}
+
+% liczby i tabele generuje sprawozdanie_latex/generuj.py z plików w wyniki/
+\input{../sprawozdanie_latex/tables_generated.tex}
+\graphicspath{{../plots/full/}}
+
+\title{Partie szachowe Lichess w Apache Spark}
+\subtitle{Przewidywanie wyniku przed partią i częste wzorce w debiutach}
+\author{Jakub Balicki (nr albumu 148889, grupa 1)}
+\institute{Big Data, projekt 2}
+\date{grudzień 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Dwa problemy, jedne dane}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{A: klasyfikacja}
+\begin{itemize}
+\item wynik partii (białe / remis / czarne) z danych \emph{sprzed} pierwszego ruchu
+\item Elo, tempo, rodzaj turnieju, debiut
+\item pytanie kontrolne: czy ML bije sam \textbf{wzór Elo}?
+\end{itemize}
+\column{0.47\textwidth}
+\textbf{B: częste wzorce}
+\begin{itemize}
+\item transakcja = pierwsze \nPolruchyB{} półruchów, np.\ \kod{1w:e4 1b:c5}
+\item FP-Growth: zbiory częste i reguły
+\item \textbf{bez wyniku partii} w transakcjach
+\end{itemize}
+\end{columns}
+\vspace{0.8em}
+\textbf{Dane:} Lichess Open Database, 5,5 GB PGN z HDFS (projekt 1), \nCzyste{} partii po czyszczeniu (\pCzyste), \nGracze{} graczy, boty wykluczone.
+\end{frame}
+
+\begin{frame}{Przepływ w Sparku}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize, node distance=0.4cm and 0.45cm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, text width=2.0cm, fill=navy!6},
+  h/.style={box, fill=hdfs!20}, d/.style={box, fill=baza!18}, arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[h] (hdfs) {HDFS\\PGN 5,5 GB};
+\node[box, right=of hdfs] (load) {RDD\\1 rekord = 1 partia};
+\node[box, right=of load] (clean) {czyszczenie\\10 reguł};
+\node[h, right=of clean] (pq) {Parquet\\wg tempa};
+\node[box, above right=0.1cm and 0.45cm of pq] (a) {A: Pipeline\\CrossValidator};
+\node[box, below right=0.1cm and 0.45cm of pq] (b) {B: FPGrowth\\PrefixSpan};
+\node[d, right=of a] (m) {modele\\metryki};
+\node[d, right=of b] (mg) {MongoDB\\reguły};
+\draw[arr] (hdfs)--(load); \draw[arr] (load)--(clean); \draw[arr] (clean)--(pq);
+\draw[arr] (pq)--(a); \draw[arr] (pq)--(b); \draw[arr] (a)--(m); \draw[arr] (b)--(mg);
+\end{tikzpicture}}
+\vspace{0.8em}
+\begin{itemize}\small
+\item Spark 3.5, \kod{local[*]}, 16 wątków; wczytanie i czyszczenie całego pliku: \czasParsowania~s
+\item każdy krok ma tryb \kod{--probka}; \kod{run\_all.sh} odtwarza wszystko od zera
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Dane: wyniki i ranking}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\includegraphics[width=\textwidth]{wynik_vs_roznica_elo.png}
+\column{0.48\textwidth}
+\begin{itemize}\small
+\item białe \pWygraneBiale, czarne \pWygraneCzarne, \textbf{remisy \pRemisy}
+\item korelacja wyniku z różnicą Elo: \rDiffScore{} (Pearson)
+\item V Craméra z wynikiem: różnica Elo \vDiff, tempo \vTempo, ECO \vEco
+\item wzór Elo przecenia faworyta: przy $\Delta \approx$ \diffPrzyklad{} wynik \wynikPrzyklad, wzór \eloPrzyklad
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{A: podział i cechy}
+\begin{itemize}
+\item test: losowe 20\% (\nTest{} partii), odłożone na początku, ziarno \ziarno
+\item uczenie: losowe \nTrain{} partii z części uczącej; strojenie tylko wewnątrz train (3 foldy)
+\item \textbf{kontrola}: podział po graczach (hash nicku), \nPsWspolni{} wspólnych graczy
+\end{itemize}
+\vspace{0.4em}
+\small
+\begin{tabular}{ll}
+\toprule
+Cechy & Przygotowanie\\
+\midrule
+\kod{elo\_diff}, \kod{elo\_mean}, \kod{elo\_expected} & liczbowe (+ \kod{StandardScaler} dla LR)\\
+tempo, czas, inkrement, tytuły & liczbowe / one-hot\\
+ECO, rodzina debiutu & rzadkie $\to$ \kod{inne} (próg liczony na train)\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{A: wyniki na teście (3 klasy)}
+\centering
+\scriptsize\tabTest
+\vspace{0.3em}
+\begin{itemize}\small
+\item modele trafiają \accLr{} (LR) wobec \accElo{} wzoru Elo i \accWiek{} klasy większościowej
+\item remis: bez wag \textbf{nigdy} nie jest przewidywany; z wagami czułość \czRemisLrWagi, ale log loss \llLrWagi
+\end{itemize}
+\end{frame}
+
+\begin{frame}{A: wariant binarny i tempo}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\resizebox{\linewidth}{!}{\tabTestBin}
+\vspace{0.5em}
+
+\small najlepszy: \najlepszyBin, AUC \aucNajlepszy{} vs wzór Elo \aucElo{} (zysk \aucZysk)
+\column{0.5\textwidth}
+\includegraphics[width=\textwidth]{a_roc_auc_wg_tempa.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{A: co wykorzystują modele}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\includegraphics[width=\textwidth]{a_waznosc_cech.png}
+\column{0.38\textwidth}
+\small
+\begin{itemize}
+\item RF: ranking \waznoscRoznicyRf, debiut \waznoscDebiutuRf{} ważności
+\item ale wszystkie cechy poza Elo dają LR tylko $+$\aucZyskCech{} AUC $\Rightarrow$ debiut to głównie szum
+\item podział po graczach: AUC GBT \aucGbtLosowy{} $\to$ \aucGbtGracze{} (brak zapamiętywania graczy)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{B: FP-Growth i progi}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\includegraphics[width=\textwidth]{b_progi.png}
+\column{0.43\textwidth}
+\small
+\begin{itemize}
+\item \nTransakcje{} transakcji, \nElementy{} elementów
+\item główne ustawienie: minSupport \mainSupport, minConfidence \mainConfidence
+\item \mainZbiory{} zbiorów, \mainReguly{} reguł w \mainCzas~s
+\item stabilność na dwóch połowach: korelacja lift \stabKorelacja
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{B: najciekawsze reguły („do przodu”)}
+\centering
+\footnotesize\tabRegulyPrzod
+\vspace{0.4em}
+
+\small największy lift: \textbf{systemy i typowe odpowiedzi} (fianchetto, przyjęcie gambitu), a nie najpopularniejsze debiuty
+\end{frame}
+
+\begin{frame}{B: debiuty a poziom graczy}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\includegraphics[width=\textwidth]{b_poczatki_wg_elo.png}
+\column{0.43\textwidth}
+\small
+\begin{itemize}
+\item \poczatekTop: \poczatekTopNisko{} par poniżej 1200, \poczatekTopWysoko{} powyżej 2400
+\item słabsi grają kilka podręcznikowych linii, mocniejsi więcej różnych systemów
+\item PrefixSpan (\psFrakcja{} partii): \psWzorce{} wzorców w \psCzas~s, FP-Growth (wszystkie) \mainCzas~s
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Wnioski i ograniczenia}
+\textbf{Wnioski}
+\begin{enumerate}\small
+\item ranking prawie wyczerpuje informację sprzed partii: AUC \aucNajlepszy{} vs \aucElo
+\item zysk z ML to głównie kalibracja (przewaga białych, przecenianie faworyta)
+\item remis jest praktycznie nieprzewidywalny
+\item częste wzorce w debiutach to schematy, zależne od poziomu graczy
+\end{enumerate}
+\textbf{Wybór końcowy}: A -- regresja logistyczna (najlepszy log loss i AUC, najprostsza); B -- FP-Growth \mainSupport/\mainConfidence, reguły „do przodu”.\\[0.3em]
+\textbf{Ograniczenia}: jeden dzień danych (\dataOd), brak historii graczy, Spark lokalnie, ECO ustalane po kilku ruchach.
+\end{frame}
+
+\end{document}
