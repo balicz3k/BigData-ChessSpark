@@ -38,7 +38,7 @@ def read(path: Path) -> list[dict]:
 
 def save(fig, path: Path) -> None:
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     print(f"  {path.name}")
 
