@@ -1,0 +1,13 @@
+model,opis,wariant,accuracy,f1_makro,f1_wazone,log_loss,czulosc_remis,roc_auc,pr_auc
+lr,regresja logistyczna,3_klasy,0.536027,0.355882,0.516558,0.808218,0.0,,
+lr_wagi,regresja logistyczna z wagami klas,3_klasy,0.357918,0.31459,0.415828,1.076103,0.484541,,
+rf,las losowy,3_klasy,0.535257,0.351657,0.510981,0.810586,0.0,,
+lr_tylko_elo,"regresja logistyczna, tylko różnica Elo",3_klasy,0.534943,0.35111,0.510237,0.810605,0.0,,
+lr_bin,regresja logistyczna,binarnie,0.551661,,,0.67861,,0.580558,0.580428
+rf_bin,las losowy,binarnie,0.550857,,,0.680814,,0.579875,0.578582
+gbt_bin,gradient boosting (GBT),binarnie,0.550774,,,0.679168,,0.579511,0.578182
+lr_tylko_elo_bin,"regresja logistyczna, tylko różnica Elo",binarnie,0.550275,,,0.679048,,0.579021,0.579256
+wiekszosciowa,klasa większościowa,3_klasy,0.498448,0.221762,0.331611,0.825136,0.0,,
+wiekszosciowa,klasa większościowa,binarnie,0.501552,,,0.693143,,0.5,0.498448
+wzor_elo,wzór Elo,3_klasy,0.531656,0.360909,0.521747,0.81448,0.0,,
+wzor_elo,wzór Elo,binarnie,0.550179,,,0.682867,,0.579019,0.57925

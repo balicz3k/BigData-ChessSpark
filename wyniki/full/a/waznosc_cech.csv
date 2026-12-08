@@ -1,0 +1,41 @@
+model,cecha,waznosc
+rf,elo_expected,0.37075
+rf,elo_diff,0.35845
+rf,event_kind_ohe_arena,0.03693
+rf,event_kind_ohe_zwykla,0.03565
+rf,elo_mean,0.02357
+rf,base_seconds,0.01983
+rf,increment,0.00823
+rf,eco_group_ohe_B,0.00497
+rf,tempo_ohe_ultrabullet,0.00476
+rf,tempo_ohe_bullet,0.00472
+rf,event_kind_ohe_swiss,0.00417
+rf,eco_group_ohe_D,0.00385
+rf,black_titled,0.00274
+rf,eco_r_ohe_B10,0.00268
+rf,tempo_ohe_rapid,0.00245
+rf,tempo_ohe_blitz,0.00236
+rf,white_titled,0.0022
+rf,opening_r_ohe_Sicilian Defense,0.00217
+rf,eco_r_ohe_B20,0.00186
+rf,opening_r_ohe_Caro-Kann Defense,0.00181
+gbt_bin,elo_diff,0.35535
+gbt_bin,elo_expected,0.23595
+gbt_bin,elo_mean,0.08468
+gbt_bin,base_seconds,0.03606
+gbt_bin,eco_group_ohe_B,0.02667
+gbt_bin,increment,0.02205
+gbt_bin,eco_group_ohe_D,0.01673
+gbt_bin,eco_r_ohe_B15,0.01093
+gbt_bin,event_kind_ohe_zwykla,0.01031
+gbt_bin,opening_r_ohe_Bishop's Opening,0.00882
+gbt_bin,eco_r_ohe_C29,0.00784
+gbt_bin,tempo_ohe_bullet,0.00735
+gbt_bin,opening_r_ohe_Scotch Game,0.00687
+gbt_bin,eco_r_ohe_C44,0.00674
+gbt_bin,black_titled,0.00597
+gbt_bin,eco_r_ohe_B10,0.00537
+gbt_bin,opening_r_ohe_Blackmar-Diemer Gambit Accepted,0.00531
+gbt_bin,opening_r_ohe_English Opening,0.00529
+gbt_bin,eco_r_ohe_B20,0.00519
+gbt_bin,event_kind_ohe_arena,0.00508

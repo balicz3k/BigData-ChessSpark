@@ -1,0 +1,12 @@
+lr {'model': 'lr', 'opis': 'regresja logistyczna', 'wariant': '3_klasy', 'accuracy': 0.536027, 'f1_makro': 0.355882, 'f1_wazone': 0.516558, 'log_loss': 0.808218, 'czulosc_remis': 0.0, 'roc_auc': None, 'pr_auc': None}
+lr_wagi {'model': 'lr_wagi', 'opis': 'regresja logistyczna z wagami klas', 'wariant': '3_klasy', 'accuracy': 0.357918, 'f1_makro': 0.31459, 'f1_wazone': 0.415828, 'log_loss': 1.076103, 'czulosc_remis': 0.484541, 'roc_auc': None, 'pr_auc': None}
+rf {'model': 'rf', 'opis': 'las losowy', 'wariant': '3_klasy', 'accuracy': 0.535257, 'f1_makro': 0.351657, 'f1_wazone': 0.510981, 'log_loss': 0.810586, 'czulosc_remis': 0.0, 'roc_auc': None, 'pr_auc': None}
+lr_tylko_elo {'model': 'lr_tylko_elo', 'opis': 'regresja logistyczna, tylko różnica Elo', 'wariant': '3_klasy', 'accuracy': 0.534943, 'f1_makro': 0.35111, 'f1_wazone': 0.510237, 'log_loss': 0.810605, 'czulosc_remis': 0.0, 'roc_auc': None, 'pr_auc': None}
+lr_bin {'model': 'lr_bin', 'opis': 'regresja logistyczna', 'wariant': 'binarnie', 'accuracy': 0.551661, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.67861, 'czulosc_remis': None, 'roc_auc': 0.580558, 'pr_auc': 0.580428}
+rf_bin {'model': 'rf_bin', 'opis': 'las losowy', 'wariant': 'binarnie', 'accuracy': 0.550857, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.680814, 'czulosc_remis': None, 'roc_auc': 0.579875, 'pr_auc': 0.578582}
+gbt_bin {'model': 'gbt_bin', 'opis': 'gradient boosting (GBT)', 'wariant': 'binarnie', 'accuracy': 0.550774, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.679168, 'czulosc_remis': None, 'roc_auc': 0.579511, 'pr_auc': 0.578182}
+lr_tylko_elo_bin {'model': 'lr_tylko_elo_bin', 'opis': 'regresja logistyczna, tylko różnica Elo', 'wariant': 'binarnie', 'accuracy': 0.550275, 'f1_makro': None, 'f1_wazone': None, 'log_loss': 0.679048, 'czulosc_remis': None, 'roc_auc': 0.579021, 'pr_auc': 0.579256}
+
+real	1m51,026s
+user	0m2,777s
+sys	0m0,817s
